@@ -12,11 +12,15 @@ type Errors = Partial<Record<"name" | "email" | "password" | "form", string>>;
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
   const claiming = next?.startsWith("/scan/") ?? false;
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
+  const [as, setAs] = useState<"owner" | "brand">(params.get("as") === "brand" ? "brand" : "owner");
   const signUp = mode === "sign-up";
+  // Claiming a product already says why they're here; otherwise sign-up asks.
+  const choosing = signUp && !claiming;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -41,18 +45,49 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       setErrors({ form: error.status === 401 ? "That email and password don’t match an account." : (error.message ?? "Something went wrong. Try again.") });
       return;
     }
-    router.push(next ?? "/start");
+    router.push(next ?? (choosing ? (as === "brand" ? "/dashboard" : "/owned") : "/start"));
     router.refresh();
   }
 
   return (
     <form onSubmit={onSubmit} noValidate className="w-full max-w-sm">
       <h1 className="text-[32px] leading-tight font-medium tracking-[-0.025em]">
-        {claiming ? (signUp ? "Create an account to claim it" : "Sign in to claim your product") : signUp ? "Create your account" : "Sign in to AuthLink"}
+        {claiming
+          ? signUp ? "Create an account to claim it" : "Sign in to claim your product"
+          : signUp ? "Create your account"
+          : "Sign in to AuthLink"}
       </h1>
       <p className="mt-2 text-ink-soft">
-        {claiming ? "Your account is how you prove the product is yours." : signUp ? "Brands register products and tag them. Shoppers claim what they buy." : "Manage your products, tags and taps."}
+        {claiming
+          ? "Your account is how you prove the product is yours."
+          : signUp ? (as === "brand" ? "Tag your products and see every tap." : "Claim what you buy and prove it’s yours.")
+          : "See your products, or your brand’s tags and taps."}
       </p>
+
+      {choosing && (
+        <fieldset className="mt-8">
+          <legend className="mb-2 text-sm font-medium text-ink-soft">I&rsquo;m here to</legend>
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-line-strong bg-surface p-1">
+            {(
+              [
+                ["owner", "Claim what I buy"],
+                ["brand", "Tag my products"],
+              ] as const
+            ).map(([value, label]) => (
+              <label
+                key={value}
+                className={`flex h-10 cursor-pointer items-center justify-center rounded-lg px-3 text-center text-[15px] transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+                  as === value ? "bg-surface-2 text-ink ring-1 ring-line-strong" : "text-ink-soft hover:text-ink"
+                }`}
+              >
+                <input type="radio" name="as" value={value} checked={as === value} onChange={() => setAs(value)} className="sr-only" />
+                {label}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-muted">Either way, one account does both.</p>
+        </fieldset>
+      )}
 
       <div className="mt-8 grid gap-5">
         {signUp && (
