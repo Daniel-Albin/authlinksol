@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Empty, PageHeader, Skeleton } from "@/components/dashboard";
-import { AddTagsForm } from "@/components/dashboard-client";
+import { AddTagsForm, PublishTagsButton } from "@/components/dashboard-client";
 import { TagsTable } from "@/components/tags-table";
 import { Facts, Mono } from "@/components/ui";
 import { getProduct, listTags } from "@/server/dashboard";
 import { requireBrand } from "@/server/session-brand";
+import { chainConfigured } from "@/server/solana";
 
 export const metadata = { title: "Product" };
 
@@ -45,10 +46,30 @@ async function Product({ params }: Pick<PageProps<"/dashboard/products/[id]">, "
         <AddTagsForm productId={product.id} suggestedPrefix={suggestPrefix(product.name, product.sku)} />
       </section>
 
+      {rows.length > 0 && (
+        <section className="mb-10">
+          <h2 className="mb-1 text-lg font-medium">Public record</h2>
+          <PublicRecord published={brand.onchainAddress !== null} total={rows.length} pending={rows.filter((t) => t.status === "provisioned").length} productId={product.id} />
+        </section>
+      )}
+
       <section>
         <h2 className="mb-3 text-[15px] font-medium text-muted">Tags</h2>
         {rows.length ? <TagsTable rows={rows} showProduct={false} /> : <Empty title="No tags for this product yet">Add some above, then open one to test a tap.</Empty>}
       </section>
+    </div>
+  );
+}
+
+function PublicRecord({ published, total, pending, productId }: { published: boolean; total: number; pending: number; productId: string }) {
+  if (!published) return <p className="text-ink-soft">Publish your brand from the overview first. Its tags can go on Solana after that.</p>;
+  if (pending === 0) return <p className="text-ink-soft">All {total} tags are on Solana. Shoppers see their record after a genuine tap.</p>;
+  return (
+    <div className="grid gap-4">
+      <p className="max-w-[65ch] text-ink-soft">
+        {total - pending} of {total} tags are on Solana. Publishing gives each one a public record of who made it, who owns it and whether it was reported stolen.
+      </p>
+      {chainConfigured() ? <PublishTagsButton productId={productId} count={pending} /> : <p className="text-sm text-muted">Publishing isn&rsquo;t set up on this server.</p>}
     </div>
   );
 }

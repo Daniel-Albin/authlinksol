@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Empty, PageHeader, Place, ResultChip, Skeleton, table } from "@/components/dashboard";
-import { BrandSetupForm } from "@/components/dashboard-client";
+import { BrandSetupForm, PublishBrandButton } from "@/components/dashboard-client";
 import { LocalTime } from "@/components/local-time";
 import { ButtonLink, Mono } from "@/components/ui";
 import { getOverview } from "@/server/dashboard";
 import { env } from "@/server/env";
 import { sessionAndBrand } from "@/server/session-brand";
+import { chainConfigured } from "@/server/solana";
 
 export const metadata = { title: "Overview" };
 
@@ -51,9 +52,12 @@ async function Overview() {
       />
 
       {brand.status === "pending" && (
-        <p className="mb-8 rounded-xl border border-line bg-surface px-4 py-3 text-[15px] text-ink-soft">
-          Your tags work and every tap is checked. The public record on Solana starts once AuthLink publishes your brand.
-        </p>
+        <div className="mb-8 grid gap-4 rounded-xl border border-line bg-surface px-5 py-4 sm:flex sm:items-center sm:justify-between">
+          <p className="max-w-[60ch] text-[15px] text-ink-soft">
+            Your tags work and every tap is checked. Publish your brand to give each product a public record on Solana that shoppers can see.
+          </p>
+          {chainConfigured() ? <PublishBrandButton /> : <p className="text-sm text-muted">Publishing isn&rsquo;t set up on this server.</p>}
+        </div>
       )}
 
       {o.tags === 0 ? (

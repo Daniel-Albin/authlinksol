@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { addTagsAction, createBrandAction, createProductAction, type FormState } from "@/app/dashboard/actions";
+import { addTagsAction, createBrandAction, createProductAction, publishBrandAction, publishTagsAction, type FormState } from "@/app/dashboard/actions";
 import { authClient } from "@/lib/auth-client";
 import { buttonStyles } from "./ui";
 
@@ -190,6 +190,30 @@ export function AddTagsForm({ productId, suggestedPrefix }: { productId: string;
         <SubmitButton pending="Adding tags…">Add tags</SubmitButton>
       </div>
       {state?.error && <p className="text-sm text-danger sm:col-span-3">{state.error}</p>}
+    </form>
+  );
+}
+
+/** One button that writes to Solana, with its error shown beside it. */
+export function PublishBrandButton() {
+  const [state, action] = useActionState(publishBrandAction, undefined);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-3">
+      <SubmitButton pending="Publishing on Solana…">Publish on Solana</SubmitButton>
+      {state?.error && <p className="text-sm text-danger">{state.error}</p>}
+    </form>
+  );
+}
+
+export function PublishTagsButton({ productId, count }: { productId: string; count: number }) {
+  const [state, action] = useActionState(publishTagsAction, undefined);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-3">
+      <input type="hidden" name="productId" value={productId} />
+      <SubmitButton pending={`Publishing ${count} ${count === 1 ? "tag" : "tags"}…`}>
+        Publish {count} {count === 1 ? "tag" : "tags"} on Solana
+      </SubmitButton>
+      {state?.error && <p className="text-sm text-danger">{state.error}</p>}
     </form>
   );
 }

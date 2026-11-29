@@ -9,6 +9,7 @@ import { Facts, Mono } from "@/components/ui";
 import { getTag } from "@/server/dashboard";
 import { requireBrand } from "@/server/session-brand";
 import { tagBaseUrl } from "@/server/tags";
+import { explorerUrl } from "@/server/chain";
 
 export const metadata = { title: "Tag" };
 
@@ -69,7 +70,11 @@ async function Tag({ params }: Pick<PageProps<"/dashboard/tags/[id]">, "params">
             items={[
               ["Tag ID", <Mono key="uid">{tag.uid.match(/../g)!.join(" ")}</Mono>],
               ["Taps accepted", <span key="c" className="tabular">{tag.lastCounter}</span>],
-              ["Public record", tag.onchainAddress ? <Mono key="a">{tag.onchainAddress.slice(0, 4)}…{tag.onchainAddress.slice(-4)}</Mono> : "Not on Solana yet"],
+              ["Public record", tag.onchainAddress ? (
+                <a key="a" href={explorerUrl(tag.onchainAddress)} target="_blank" rel="noreferrer" className="text-accent underline">
+                  <Mono>{tag.onchainAddress.slice(0, 4)}…{tag.onchainAddress.slice(-4)}</Mono>
+                </a>
+              ) : "Not on Solana yet"],
               ["Opens", <Mono key="u">{tagBaseUrl(brand).replace(/^https?:\/\//, "")}</Mono>],
             ]}
           />

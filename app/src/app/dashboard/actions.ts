@@ -7,6 +7,7 @@ import { db } from "@/server/db";
 import { tags } from "@/server/db/schema";
 import { handleTap } from "@/server/scans";
 import { requireBrand, sessionAndBrand } from "@/server/session-brand";
+import { chainDeps, publishBrand, publishProductTags } from "@/server/solana";
 import { createProduct, provisionTags, tagBaseUrl, virtualTag } from "@/server/tags";
 
 export type FormState = { fieldErrors?: Record<string, string>; error?: string; values?: Record<string, string> } | undefined;
@@ -82,4 +83,36 @@ export async function setTagStatusAction(fd: FormData): Promise<void> {
   const status = intent === "stolen" ? "stolen" : intent === "revoke" ? "revoked" : intent === "clear" ? restored : null;
   if (status) await db.update(tags).set({ status }).where(and(eq(tags.id, tag.id), eq(tags.manufacturerId, brand.id)));
   redirect(`/dashboard/tags/${tag.id}`);
+}
+
+export type PublishState = { error?: string } | undefined;
+
+const chainError = (e: unknown) =>
+  `Solana didn’t accept it: ${e instanceof Error ? e.message.split("\n")[0]!.slice(0, 160) : "unknown error"}. Try again in a minute.`;
+
+/** Creates the brand's public record on Solana. AuthLink pays the fees. */
+export async function publishBrandAction(_: PublishState): Promise<PublishState> {
+  const { brand } = await requireBrand();
+  const deps = await chainDeps();
+  if (!deps) return { error: "Publishing to Solana isn’t set up on this server." };
+  try {
+    await publishBrand(brand, deps);
+  } catch (e) {
+    return { error: chainError(e) };
+  }
+  redirect("/dashboard");
+}
+
+export async function publishTagsAction(_: PublishState, fd: FormData): Promise<PublishState> {
+  const { brand } = await requireBrand();
+  const product = await getProduct(brand.id, text(fd, "productId"));
+  if (!product) return { error: "That product isn’t in your brand." };
+  const deps = await chainDeps();
+  if (!deps) return { error: "Publishing to Solana isn’t set up on this server." };
+  try {
+    await publishProductTags(brand, product.id, deps);
+  } catch (e) {
+    return { error: chainError(e) };
+  }
+  redirect(`/dashboard/products/${product.id}`);
 }
