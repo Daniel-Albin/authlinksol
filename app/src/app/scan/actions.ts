@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession } from "@/server/auth";
 import { claimProduct } from "@/server/claims";
+import { refillDemoAfterResponse } from "@/server/demo-refill";
 import { env } from "@/server/env";
 import { chainDeps } from "@/server/solana";
 import { TAP_COOKIE, verifyTapToken } from "@/server/tap-token";
@@ -18,5 +19,7 @@ export async function claimAction(_: ClaimState, fd: FormData): Promise<ClaimSta
   const token = (await cookies()).get(TAP_COOKIE)?.value;
   const res = await claimProduct({ userId: session.user.id, scanId, tokenScanId: verifyTapToken(env().BETTER_AUTH_SECRET, token) }, deps);
   if (!res.ok) return { error: res.error };
+  // If that was a demo tag, a new one takes its place for the next visitor.
+  refillDemoAfterResponse();
   redirect(`/scan/${scanId}`);
 }
