@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // No floating "N" route badge in development (it lands in screenshots); errors still show.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

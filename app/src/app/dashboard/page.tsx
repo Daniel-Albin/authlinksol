@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Empty, PageHeader, Place, ResultChip, Skeleton, table } from "@/components/dashboard";
+import { Empty, knownPlace, PageHeader, Place, ResultChip, Skeleton, table } from "@/components/dashboard";
 import { BrandSetupForm, PublishBrandButton } from "@/components/dashboard-client";
 import { LocalTime } from "@/components/local-time";
 import { ButtonLink, Mono } from "@/components/ui";
@@ -57,7 +57,8 @@ async function Overview() {
         actions={o.tags > 0 ? <ButtonLink href="/dashboard/products/new" variant="secondary">Add a product</ButtonLink> : undefined}
       />
 
-      {brand.status === "pending" && (
+      {/* Keyed on the record, not the status: a brand can be active here and still not be on Solana. */}
+      {!brand.onchainAddress && brand.status !== "suspended" && (
         <div className="mb-8 grid gap-4 rounded-xl border border-line bg-surface px-5 py-4 sm:flex sm:items-center sm:justify-between">
           <p className="max-w-[60ch] text-[15px] text-ink-soft">
             Your tags work and every tap is checked. Publish your brand to give each product a public record on Solana that shoppers can see.
@@ -116,7 +117,7 @@ async function Overview() {
                     <th className={table.th}>Tag</th>
                     <th className={`${table.th} ${table.optional}`}>Product</th>
                     <th className={table.th}>Result</th>
-                    <th className={`${table.th} ${table.optional}`}>Where</th>
+                    {o.recent.some(knownPlace) && <th className={`${table.th} ${table.optional}`}>Where</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -138,9 +139,11 @@ async function Overview() {
                       <td className={table.td}>
                         <ResultChip value={s.result} />
                       </td>
-                      <td className={`${table.td} ${table.optional} text-ink-soft`}>
-                        <Place city={s.city} country={s.country} />
-                      </td>
+                      {o.recent.some(knownPlace) && (
+                        <td className={`${table.td} ${table.optional} text-ink-soft`}>
+                          <Place city={s.city} country={s.country} />
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
