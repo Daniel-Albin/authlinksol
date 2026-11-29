@@ -3,7 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "./db";
 import { scans, tags } from "./db/schema";
 import { findManufacturerBySlug } from "./manufacturers";
-import { handleTap, type TapInput } from "./scans";
+import { handleTap, type ScanResult, type TapInput } from "./scans";
 import { virtualTag } from "./tags";
 
 /** The demo brand behind "Try a demo tag". Its tags are virtual, so anyone can tap them. */
@@ -17,7 +17,7 @@ function inputFromUrl(slug: string, url: string, meta: Meta): TapInput {
 }
 
 /** Taps a random demo tag the way a phone would and runs the real check. Returns the scan id. */
-export async function tapRandomDemoTag(meta: Meta): Promise<string | null> {
+export async function tapRandomDemoTag(meta: Meta): Promise<{ scanId: string; result: ScanResult } | null> {
   const m = await findManufacturerBySlug(DEMO_SLUG);
   if (!m) return null;
   const pool = await db
@@ -27,7 +27,7 @@ export async function tapRandomDemoTag(meta: Meta): Promise<string | null> {
   const tag = pool[Math.floor(Math.random() * pool.length)];
   if (!tag) return null;
   const url = virtualTag(m, tag).tap(`https://authlink.invalid/t/${m.slug}`);
-  return (await handleTap(inputFromUrl(m.slug, url, meta))).scanId;
+  return handleTap(inputFromUrl(m.slug, url, meta));
 }
 
 /**

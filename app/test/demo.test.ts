@@ -18,16 +18,16 @@ beforeAll(async () => {
 const result = async (id: string | null) => (await db.select().from(scans).where(eq(scans.id, id!)))[0]!.result;
 
 it("a demo tap runs the real check and comes back genuine", async () => {
-  expect(await result(await tapRandomDemoTag({}))).toBe("genuine");
+  expect(await result((await tapRandomDemoTag({}))!.scanId)).toBe("genuine");
 });
 
 it("replaying a genuine demo tap is caught as a copied link", async () => {
   const first = await tapRandomDemoTag({});
-  expect(await result(await replayDemoScan(first!, {}))).toBe("replayed");
+  expect(await result(await replayDemoScan(first!.scanId, {}))).toBe("replayed");
 });
 
 it("refuses to replay anything but a genuine demo scan", async () => {
   expect(await replayDemoScan("not-a-scan", {})).toBeNull();
-  const copied = await replayDemoScan((await tapRandomDemoTag({}))!, {});
+  const copied = await replayDemoScan((await tapRandomDemoTag({}))!.scanId, {});
   expect(await replayDemoScan(copied!, {})).toBeNull();
 });

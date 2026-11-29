@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { buttonStyles } from "./ui";
@@ -12,6 +12,8 @@ type Errors = Partial<Record<"name" | "email" | "password" | "form", string>>;
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
+  const claiming = next?.startsWith("/scan/") ?? false;
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
   const signUp = mode === "sign-up";
@@ -23,12 +25,12 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
 
-    const next: Errors = {};
-    if (signUp && !name) next.name = "Write your name.";
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) next.email = "Write an email address with an @, like you@brand.com.";
-    if (password.length < 10) next.password = signUp ? "Use at least 10 characters." : "Write your password.";
-    setErrors(next);
-    if (Object.keys(next).length) return;
+    const found: Errors = {};
+    if (signUp && !name) found.name = "Write your name.";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) found.email = "Write an email address with an @, like you@brand.com.";
+    if (password.length < 10) found.password = signUp ? "Use at least 10 characters." : "Write your password.";
+    setErrors(found);
+    if (Object.keys(found).length) return;
 
     setPending(true);
     const { error } = signUp
@@ -39,14 +41,18 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       setErrors({ form: error.status === 401 ? "That email and password don’t match an account." : (error.message ?? "Something went wrong. Try again.") });
       return;
     }
-    router.push("/dashboard");
+    router.push(next ?? "/dashboard");
     router.refresh();
   }
 
   return (
     <form onSubmit={onSubmit} noValidate className="w-full max-w-sm">
-      <h1 className="text-[32px] leading-tight font-medium tracking-[-0.025em]">{signUp ? "Create your brand account" : "Sign in to AuthLink"}</h1>
-      <p className="mt-2 text-ink-soft">{signUp ? "Register products, tag them and see every tap." : "Manage your products, tags and taps."}</p>
+      <h1 className="text-[32px] leading-tight font-medium tracking-[-0.025em]">
+        {claiming ? (signUp ? "Create an account to claim it" : "Sign in to claim your product") : signUp ? "Create your account" : "Sign in to AuthLink"}
+      </h1>
+      <p className="mt-2 text-ink-soft">
+        {claiming ? "Your account is how you prove the product is yours." : signUp ? "Brands register products and tag them. Shoppers claim what they buy." : "Manage your products, tags and taps."}
+      </p>
 
       <div className="mt-8 grid gap-5">
         {signUp && (
@@ -84,21 +90,26 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         {signUp ? (
           <>
             Already have an account?{" "}
-            <Link href="/sign-in" className="text-ink underline">
+            <Link href={next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in"} className="text-ink underline">
               Sign in
             </Link>
           </>
         ) : (
           <>
             New to AuthLink?{" "}
-            <Link href="/sign-up" className="text-ink underline">
-              Create a brand account
+            <Link href={next ? `/sign-up?next=${encodeURIComponent(next)}` : "/sign-up"} className="text-ink underline">
+              Create an account
             </Link>
           </>
         )}
       </p>
     </form>
   );
+}
+
+/** Only same-site paths, so a crafted link can't bounce someone to another site after sign-in. */
+function safeNext(value: string | null): string | null {
+  return value && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\") ? value : null;
 }
 
 function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: React.ReactNode }) {

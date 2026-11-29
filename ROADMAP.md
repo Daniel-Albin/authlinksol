@@ -43,8 +43,13 @@ owns it now, and whether it's been reported stolen.
   - [x] Tags: list and detail with every tap, Test a tap (the real check on the virtual tag), Report stolen / clear, Revoke (inline confirm, permanent)
   - [x] Overview: a sentence for the week (genuine taps, copied links caught, failed checks) and recent taps
   - [x] Every read and action scoped to the signed-in user's brand (tested)
-  - [ ] Publish brand and tags on Solana (waits on the devnet deploy)
-- [ ] **7. Ownership and resale.** A buyer connects a Solana wallet after a fresh tap to claim the product, and can transfer it later. The full history is on-chain.
+  - [x] Publish brand and tags on Solana from the dashboard (AuthLink pays; tested against the program in LiteSVM; live once devnet is deployed)
+- [ ] **7. Ownership and resale.**
+  - [x] A genuine tap leaves a signed, 10-minute, httpOnly cookie in that browser: proof it holds the product
+  - [x] Claim from the result page: sign in with email, AuthLink creates a wallet for you (key sealed in the vault), the verifier co-signs `claim_tag` with the tap's counter, and you're the owner on Solana
+  - [x] "You" as the owner on your own result page; sign-in returns you to the product
+  - [ ] Your own wallet instead of the AuthLink-held one (wallet signs in the browser)
+  - [ ] Owners: list what you own, transfer to someone else, report stolen
 - [ ] **8. Fraud signals.** Replayed taps, impossible-travel scans, reports of cloned tags, alerts to the manufacturer.
 - [ ] **9. Ship.** Deploy (Vercel + hosted Postgres + devnet), CI, architecture diagram, demo seed data, update the portfolio entry.
 

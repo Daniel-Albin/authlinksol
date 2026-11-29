@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { Logo } from "@/components/ui";
 
@@ -10,7 +11,9 @@ export default function Page() {
         <Logo />
       </header>
       <main className="flex flex-1 items-start justify-center pt-16 sm:pt-24">
-        <AuthForm mode="sign-in" />
+        <Suspense fallback={null}>
+          <AuthForm mode="sign-in" />
+        </Suspense>
       </main>
     </div>
   );

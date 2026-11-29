@@ -7,6 +7,7 @@ import {
   getInitializeInstructionAsync,
   getRegisterTagInstructionAsync,
   findConfigPda,
+  getClaimTagInstructionAsync,
 } from "@authlink/client";
 import { getTransferSolInstruction } from "@solana-program/system";
 import {
@@ -100,4 +101,18 @@ export async function ensureTag(
 /** The product details a tag points to, hashed so later edits off-chain are detectable. */
 export function productMetadataHash(p: { name: string; sku: string | null; description: string | null }): Uint8Array {
   return createHash("sha256").update(JSON.stringify({ name: p.name, sku: p.sku ?? null, description: p.description ?? null })).digest();
+}
+
+/** The buyer becomes the owner. The verifier co-signs: AuthLink checked the fresh tap behind `counter`. */
+export async function claimTag(deps: ChainDeps, owner: KeyPairSigner, tag: Address, counter: number): Promise<Signature> {
+  return sendInstructions(deps, [await getClaimTagInstructionAsync({ verifier: deps.verifier, owner, tag, counter })]);
+}
+
+/** Recognises the program's own errors in whatever a transport threw (names in logs, codes from RPC). */
+export function programError(e: unknown): "TagAlreadyClaimed" | "StaleCounter" | "TagNotActive" | null {
+  const text = e instanceof Error ? `${e.message} ${JSON.stringify((e as { context?: unknown }).context ?? "")}` : String(e);
+  if (/TagAlreadyClaimed|0x1775\b|6005/.test(text)) return "TagAlreadyClaimed";
+  if (/StaleCounter|0x1777\b|6007/.test(text)) return "StaleCounter";
+  if (/TagNotActive|0x1773\b|6003/.test(text)) return "TagNotActive";
+  return null;
 }

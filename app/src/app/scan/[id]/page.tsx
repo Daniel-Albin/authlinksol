@@ -1,10 +1,18 @@
 import { TagStatus } from "@authlink/client";
 import { isSome } from "@solana/kit";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ClaimButton } from "@/components/claim-button";
 import { LocalTime } from "@/components/local-time";
 import { ButtonLink, Facts, Logo, Mono, toneText, VerdictIcon, type Tone } from "@/components/ui";
+import { getSession } from "@/server/auth";
 import { explorerUrl, fetchOnchainTag } from "@/server/chain";
+import { claimBlock } from "@/server/claims";
+import { env } from "@/server/env";
+import { chainConfigured } from "@/server/solana";
+import { TAP_COOKIE, verifyTapToken } from "@/server/tap-token";
+import { walletAddressOf } from "@/server/wallets";
 import { DEMO_SLUG } from "@/server/demo";
 import { getScanView } from "@/server/scan-view";
 import type { ScanResult } from "@/server/scans";
@@ -64,6 +72,10 @@ async function Result({ params }: Pick<PageProps<"/scan/[id]">, "params">) {
   const maker = view.manufacturer?.name ?? "the maker";
   const v = verdict(view.scan.result, maker);
   const isDemo = view.manufacturer?.slug === DEMO_SLUG;
+  const session = await getSession();
+  const viewerWallet = session ? await walletAddressOf(session.user.id) : null;
+  const tapScanId = verifyTapToken(env().BETTER_AUTH_SECRET, (await cookies()).get(TAP_COOKIE)?.value);
+  const canClaim = chainConfigured() && (await claimBlock(view.scan.id, tapScanId)).block === null;
 
   return (
     <main className="mt-12">
@@ -96,6 +108,22 @@ async function Result({ params }: Pick<PageProps<"/scan/[id]">, "params">) {
         </div>
       )}
 
+      {canClaim && (
+        <section className="mt-10 rounded-2xl border border-line bg-surface px-5 py-5">
+          <h2 className="text-lg font-medium">Bought this? Claim it.</h2>
+          <p className="mt-1.5 max-w-[46ch] text-ink-soft">
+            Your account goes on the product&rsquo;s public record as its owner, so you can prove it&rsquo;s yours and report it if it&rsquo;s stolen.
+          </p>
+          <div className="mt-4">
+            {session ? (
+              <ClaimButton scanId={view.scan.id} />
+            ) : (
+              <ButtonLink href={`/sign-in?next=${encodeURIComponent(`/scan/${view.scan.id}`)}`}>Sign in to claim</ButtonLink>
+            )}
+          </div>
+        </section>
+      )}
+
       {view.product && (
         <Section title="Product">
           <p className="text-[22px] font-medium tracking-tight">{view.product.name}</p>
@@ -112,7 +140,7 @@ async function Result({ params }: Pick<PageProps<"/scan/[id]">, "params">) {
       {view.tag && (
         <Section title="Public record on Solana">
           <Suspense fallback={<p className="text-muted">Reading the record…</p>}>
-            <OnchainRecord tagAddress={view.tag.onchainAddress} maker={maker} />
+            <OnchainRecord tagAddress={view.tag.onchainAddress} maker={maker} viewerWallet={viewerWallet} />
           </Suspense>
         </Section>
       )}
@@ -149,7 +177,7 @@ const statusLabel: Record<TagStatus, string> = {
 
 const shortAddress = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
-async function OnchainRecord({ tagAddress, maker }: { tagAddress: string | null; maker: string }) {
+async function OnchainRecord({ tagAddress, maker, viewerWallet }: { tagAddress: string | null; maker: string; viewerWallet: string | null }) {
   if (!tagAddress) return <p className="text-ink-soft">{maker} hasn’t published this tag on Solana yet.</p>;
 
   let tag;
@@ -165,7 +193,13 @@ async function OnchainRecord({ tagAddress, maker }: { tagAddress: string | null;
     <>
       <Facts
         items={[
-          ["Owner", owner ? <Mono key="o">{shortAddress(owner)}</Mono> : "No owner yet"],
+          ["Owner", owner ? (
+            owner === viewerWallet ? (
+              <span key="o">You</span>
+            ) : (
+              <Mono key="o">{shortAddress(owner)}</Mono>
+            )
+          ) : "No owner yet"],
           ["Status", statusLabel[tag.status]],
           ["Registered", <LocalTime key="reg" iso={new Date(Number(tag.registeredAt) * 1000).toISOString()} />],
           ["Changed hands", tag.transferCount === 0 ? "Never" : `${tag.transferCount} ${tag.transferCount === 1 ? "time" : "times"}`],
