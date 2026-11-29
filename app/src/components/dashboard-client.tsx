@@ -69,7 +69,7 @@ export function SubmitButton({ children, pending: pendingLabel, variant = "prima
 }
 
 export const inputClass =
-  "h-12 w-full rounded-xl border border-line-strong bg-surface px-4 text-base text-ink transition-colors duration-150 hover:border-[#3a4356] focus:border-accent focus:outline-none aria-[invalid=true]:border-danger";
+  "h-12 w-full rounded-xl border border-line-strong bg-surface px-4 text-base text-ink transition-colors duration-150 hover:border-line-hover focus:border-accent focus:outline-none aria-[invalid=true]:border-danger";
 
 function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (

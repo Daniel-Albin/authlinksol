@@ -27,7 +27,7 @@ export function AccountMenu({ name, email, hasBrand }: { name: string; email: st
         aria-expanded={open}
         aria-label="Account"
         onClick={() => setOpen((o) => !o)}
-        className="grid size-9 place-items-center rounded-full bg-surface-2 text-sm font-medium text-ink transition-colors hover:bg-[#232b3d]"
+        className="grid size-9 place-items-center rounded-full bg-surface-2 text-sm font-medium text-ink transition-colors hover:bg-surface-3"
       >
         {(name || email).trim().charAt(0).toUpperCase()}
       </button>

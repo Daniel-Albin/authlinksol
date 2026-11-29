@@ -8,7 +8,7 @@ export const metadata = { title: { default: "Dashboard", template: "%s · AuthLi
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
     <div className="flex flex-1 flex-col md:flex-row">
-      <aside className="flex flex-col gap-4 border-b border-line bg-[#0d111a] px-5 py-4 md:sticky md:top-0 md:h-svh md:w-60 md:flex-none md:gap-8 md:border-r md:border-b-0 md:py-6">
+      <aside className="flex flex-col gap-4 border-b border-line bg-bg-deep px-5 py-4 md:sticky md:top-0 md:h-svh md:w-60 md:flex-none md:gap-8 md:border-r md:border-b-0 md:py-6">
         <div className="flex items-center justify-between md:block">
           <Logo href="/dashboard" />
           <Suspense fallback={null}>
