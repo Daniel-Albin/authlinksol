@@ -30,9 +30,9 @@ async function Overview() {
         <BrandSetupForm appUrl={env().APP_URL} />
         <p className="mt-10 text-[15px] text-muted">
           Here for something you bought?{" "}
-          <a href="/owned" className="text-ink underline">
+          <Link href="/owned" className="text-ink underline">
             See your products
-          </a>
+          </Link>
         </p>
       </div>
     );

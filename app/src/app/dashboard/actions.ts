@@ -104,7 +104,7 @@ const chainError = (e: unknown) =>
   `Solana didn’t accept it: ${e instanceof Error ? e.message.split("\n")[0]!.slice(0, 160) : "unknown error"}. Try again in a minute.`;
 
 /** Creates the brand's public record on Solana. AuthLink pays the fees. */
-export async function publishBrandAction(_: PublishState): Promise<PublishState> {
+export async function publishBrandAction(): Promise<PublishState> {
   const { brand } = await requireBrand();
   const deps = await chainDeps();
   if (!deps) return { error: "Publishing to Solana isn’t set up on this server." };

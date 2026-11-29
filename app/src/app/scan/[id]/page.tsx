@@ -1,6 +1,7 @@
 import { TagStatus } from "@authlink/client";
 import { isSome } from "@solana/kit";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ClaimButton } from "@/components/claim-button";
@@ -195,9 +196,9 @@ async function OnchainRecord({ tagAddress, maker, viewerWallet }: { tagAddress: 
         items={[
           ["Owner", owner ? (
             owner === viewerWallet ? (
-              <a key="o" href="/owned" className="text-accent underline">
+              <Link key="o" href="/owned" className="text-accent underline">
                 You
-              </a>
+              </Link>
             ) : (
               <Mono key="o">{shortAddress(owner)}</Mono>
             )
