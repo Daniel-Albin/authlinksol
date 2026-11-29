@@ -1,0 +1,14 @@
+{
+  "name": "@authlink/sdm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NTAG 424 DNA Secure Unique NFC (SUN) message verification, key diversification and a tag simulator.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

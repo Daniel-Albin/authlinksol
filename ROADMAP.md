@@ -1,0 +1,39 @@
+# AuthLink roadmap
+
+AuthLink proves a physical product is genuine. Each product carries an NXP NTAG 424 DNA tag that
+signs every tap with a secret key and a counter that only goes up. The server checks the
+signature and the counter, then shows the product's public record on Solana: who made it, who
+owns it now, and whether it's been reported stolen.
+
+## Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Scope | Full product: multiple manufacturers, accounts, ownership transfer, analytics, fraud signals |
+| Backend | TypeScript in Next.js (route handlers + server actions). The old Flask verifier is gone. |
+| Frontend | Fresh Next.js app in `app/`. Not ported from the capstone team's dashboard. |
+| Tags | Simulated (`VirtualTag`) until real NTAG 424 DNA tags are bought. Same URLs and crypto as real tags. |
+| Local DB | Postgres in Docker |
+| Chain | Solana devnet, Anchor program |
+
+## Phases
+
+- [x] **1. Clean up.** Removed the committed Python venv, broken tests, duplicate lockfiles and the Flask backend. Set up an npm workspace.
+- [x] **2. Tag crypto (`packages/sdm`).** SUN message decryption and MAC check per NXP AN12196, AN10922 per-tag key diversification and a virtual tag simulator. Tested against the RFC 4493, AN12196 and AN10922 published values.
+- [ ] **3. Solana program (`programs/authlink`).**
+  - Registry config with an admin, and manufacturer accounts the admin approves
+  - Tag accounts (PDA from the UID) that only an approved manufacturer can create
+  - Ownership transfer that needs a fresh-tap attestation from the verifier key, so you can only claim a product you physically hold
+  - Status: active / revoked / reported stolen, with events for every change
+  - Tests on a local validator, then deploy to devnet
+- [ ] **4. Web app foundation (`app/`).** Next.js, Postgres + Drizzle, manufacturer sign-in, secrets in env. Manufacturer tag keys encrypted at rest (AES-256-GCM with a server key).
+- [ ] **5. Verify flow.** Public `/t/[manufacturer]?e=…&c=…` page. Replay protection (atomic "counter must go up" update), scan log, and a result page with the product, its on-chain record and ownership history.
+- [ ] **6. Manufacturer dashboard.** Product catalog, tag batches (provision, register on-chain), scan analytics, revoke / report.
+- [ ] **7. Ownership and resale.** A buyer connects a Solana wallet after a fresh tap to claim the product, and can transfer it later. The full history is on-chain.
+- [ ] **8. Fraud signals.** Replayed taps, impossible-travel scans, reports of cloned tags, alerts to the manufacturer.
+- [ ] **9. Ship.** Deploy (Vercel + hosted Postgres + devnet), CI, architecture diagram, demo seed data, update the portfolio entry.
+
+## Open questions
+
+- **Who signs manufacturer transactions?** Either the manufacturer's own wallet (more decentralized, more friction) or a platform-held key per manufacturer (smoother, custodial). To decide in phase 3.
+- **Where do product details live?** Probably name, images and specs off-chain in Postgres, with a hash on-chain so edits can be detected.
