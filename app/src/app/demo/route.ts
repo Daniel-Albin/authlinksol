@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { tapRandomDemoTag } from "@/server/demo";
+import { refillDemoAfterResponse } from "@/server/demo-refill";
 import { tapMeta } from "@/server/request-meta";
 import { rememberTap } from "@/server/tap-cookie";
 
@@ -10,5 +11,6 @@ export async function GET(request: NextRequest) {
   const res = NextResponse.redirect(new URL(`/scan/${tap.scanId}`, request.url), 303);
   res.headers.set("Cache-Control", "no-store");
   rememberTap(res, tap.scanId, tap.result);
+  refillDemoAfterResponse();
   return res;
 }
