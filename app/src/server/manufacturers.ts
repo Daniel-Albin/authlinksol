@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createKeyPairSignerFromPrivateKeyBytes, type KeyPairSigner } from "@solana/kit";
 import { eq } from "drizzle-orm";
-import { db } from "./db";
+import { db, type Db } from "./db";
 import { manufacturers } from "./db/schema";
 import { secretContext, vault } from "./vault";
 
@@ -15,13 +15,19 @@ export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
  * registrations with it) and the two NTAG 424 keys every one of their tags is provisioned from.
  * Starts as "pending" until a platform admin approves it.
  */
-export async function createManufacturer(input: { organizationId: string; slug: string; name: string }): Promise<ManufacturerRow> {
+/** Anything that can run an insert: the db itself or a transaction. */
+export type Executor = Pick<Db, "insert">;
+
+export async function createManufacturer(
+  input: { organizationId: string; slug: string; name: string },
+  exec: Executor = db,
+): Promise<ManufacturerRow> {
   if (!SLUG_PATTERN.test(input.slug)) throw new Error("slug must be 1-40 lowercase letters, digits or dashes");
   const id = randomUUID();
   const authoritySeed = randomBytes(32);
   const authority = await createKeyPairSignerFromPrivateKeyBytes(authoritySeed);
 
-  const [row] = await db
+  const [row] = await exec
     .insert(manufacturers)
     .values({
       id,

@@ -37,7 +37,13 @@ owns it now, and whether it's been reported stolen.
   - The result page shows a verdict (genuine / copied link / not recognized / revoked / stolen / not verified), the product, the Solana record, and tag history. Its seal is a guilloché rosette generated from the tag's UID, so every tag gets its own.
   - `npm run demo -w @authlink/app` seeds a demo manufacturer and prints fresh tap URLs from virtual tags.
   - The Solana record shows "not published yet" until tags are registered on-chain (phase 6).
-- [ ] **6. Manufacturer dashboard.** Product catalog, tag batches (provision, register on-chain), scan analytics, revoke / report.
+- [ ] **6. Manufacturer dashboard.**
+  - [x] Brand setup on first sign-in (organization + owner + manufacturer keys in one transaction), its permanent tag address
+  - [x] Products: list, add, details; tags added in batches with continuing serials
+  - [x] Tags: list and detail with every tap, Test a tap (the real check on the virtual tag), Report stolen / clear, Revoke (inline confirm, permanent)
+  - [x] Overview: a sentence for the week (genuine taps, copied links caught, failed checks) and recent taps
+  - [x] Every read and action scoped to the signed-in user's brand (tested)
+  - [ ] Publish brand and tags on Solana (waits on the devnet deploy)
 - [ ] **7. Ownership and resale.** A buyer connects a Solana wallet after a fresh tap to claim the product, and can transfer it later. The full history is on-chain.
 - [ ] **8. Fraud signals.** Replayed taps, impossible-travel scans, reports of cloned tags, alerts to the manufacturer.
 - [ ] **9. Ship.** Deploy (Vercel + hosted Postgres + devnet), CI, architecture diagram, demo seed data, update the portfolio entry.

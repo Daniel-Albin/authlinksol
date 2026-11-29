@@ -31,13 +31,19 @@ export async function createProduct(input: {
 }
 
 /** Records new tags for a product. With real hardware this is where the tag writer would program them. */
-export async function provisionTags(m: ManufacturerRow, productId: string, count: number, serialPrefix?: string): Promise<TagRow[]> {
+export async function provisionTags(
+  m: ManufacturerRow,
+  productId: string,
+  count: number,
+  serialPrefix?: string,
+  startAt = 1,
+): Promise<TagRow[]> {
   if (!Number.isInteger(count) || count < 1 || count > 500) throw new Error("count must be 1-500");
   const rows = Array.from({ length: count }, (_, i) => ({
     uid: uidToHex(randomUid()),
     manufacturerId: m.id,
     productId,
-    serial: serialPrefix ? `${serialPrefix}-${String(i + 1).padStart(4, "0")}` : null,
+    serial: serialPrefix ? `${serialPrefix}-${String(startAt + i).padStart(4, "0")}` : null,
   }));
   return db.insert(tags).values(rows).returning();
 }
