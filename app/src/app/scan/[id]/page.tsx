@@ -1,6 +1,7 @@
 import { TagStatus } from "@authlink/client";
 import { isSome } from "@solana/kit";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ClaimButton } from "@/components/claim-button";
@@ -79,11 +80,11 @@ async function Result({ params }: Pick<PageProps<"/scan/[id]">, "params">) {
   return (
     <main className="mt-12">
       <p className="text-[15px] text-muted">{view.manufacturer?.name ?? "Unknown maker"}</p>
-      <h1 className={`mt-2 flex items-center gap-3 text-[44px] leading-none font-medium tracking-[-0.03em] ${toneText[v.tone]}`}>
-        <VerdictIcon tone={v.tone} />
+      <h1 className={`mt-2 flex items-center gap-3 text-[36px] leading-none font-medium tracking-[-0.03em] ${toneText[v.tone]}`}>
+        <VerdictIcon tone={v.tone} className="size-8" />
         {v.title}
       </h1>
-      <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-ink-soft">{v.body}</p>
+      <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed text-ink-soft">{v.body}</p>
       <p className="mt-3 text-sm text-muted">
         Checked <LocalTime iso={view.scan.createdAt.toISOString()} />
       </p>
@@ -126,7 +127,7 @@ async function Result({ params }: Pick<PageProps<"/scan/[id]">, "params">) {
       {view.product && (
         <Section title="Product">
           <ProductPhoto src={view.product.imageUrl} alt={view.product.name} />
-          <p className="text-[22px] font-medium tracking-tight">{view.product.name}</p>
+          <p className="text-[20px] font-medium tracking-tight">{view.product.name}</p>
           {view.product.description && <p className="mt-1.5 mb-5 max-w-[60ch] text-ink-soft">{view.product.description}</p>}
           <Facts
             items={[
@@ -195,9 +196,9 @@ async function OnchainRecord({ tagAddress, maker, viewerWallet }: { tagAddress: 
         items={[
           ["Owner", owner ? (
             owner === viewerWallet ? (
-              <a key="o" href="/owned" className="text-accent underline">
+              <Link key="o" href="/owned" className="text-accent underline">
                 You
-              </a>
+              </Link>
             ) : (
               <Mono key="o">{shortAddress(owner)}</Mono>
             )

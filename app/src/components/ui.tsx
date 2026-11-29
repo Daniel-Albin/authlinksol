@@ -14,7 +14,7 @@ export function Mark({ className = "size-5" }: { className?: string }) {
 export function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} className="inline-flex items-center gap-2 text-[17px] font-medium tracking-tight text-ink">
-      <Mark className="size-5 text-accent" />
+      <Mark className="size-5 text-genuine" />
       AuthLink
     </Link>
   );
@@ -24,8 +24,8 @@ const base =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
 
 export const buttonStyles = {
-  primary: `${base} bg-accent text-accent-ink hover:bg-[#7cc8fd]`,
-  secondary: `${base} bg-surface-2 text-ink hover:bg-[#232b3d]`,
+  primary: `${base} bg-accent text-accent-ink hover:bg-accent-hover`,
+  secondary: `${base} bg-surface-2 text-ink hover:bg-surface-3`,
 };
 
 export function ButtonLink({

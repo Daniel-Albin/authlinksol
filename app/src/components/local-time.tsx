@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -20,9 +20,11 @@ const localOptions = {
   short: { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 
-/** Shows UTC until the page has loaded, then the viewer's own time zone. */
+const noSubscribe = () => () => {};
+
+/** Shows UTC in the server render and during hydration, then the viewer's own time zone. */
 export function LocalTime({ iso, short = false }: { iso: string; short?: boolean }) {
-  const [text, setText] = useState(() => utcText(iso, short));
-  useEffect(() => setText(new Date(iso).toLocaleString("en-US", localOptions[short ? "short" : "long"])), [iso, short]);
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const text = hydrated ? new Date(iso).toLocaleString("en-US", localOptions[short ? "short" : "long"]) : utcText(iso, short);
   return <time dateTime={iso}>{text}</time>;
 }

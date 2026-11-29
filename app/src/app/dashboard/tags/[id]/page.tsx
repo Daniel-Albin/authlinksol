@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { testTapAction } from "@/app/dashboard/actions";
-import { Empty, PageHeader, Place, ResultChip, Skeleton, TagStatusChip, table } from "@/components/dashboard";
+import { Empty, knownPlace, PageHeader, Place, ResultChip, Skeleton, TagStatusChip, table } from "@/components/dashboard";
 import { SubmitButton, TagStatusButton } from "@/components/dashboard-client";
 import { LocalTime } from "@/components/local-time";
 import { Facts, Mono } from "@/components/ui";
@@ -61,7 +61,7 @@ async function Tag({ params }: Pick<PageProps<"/dashboard/tags/[id]">, "params">
         }
       />
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <section>
           <h2 className="mb-3 text-[15px] font-medium text-muted">Details</h2>
           <Facts
@@ -104,7 +104,7 @@ async function Tag({ params }: Pick<PageProps<"/dashboard/tags/[id]">, "params">
                     <th className={table.th}>When</th>
                     <th className={`${table.th} ${table.optional} text-right`}>Tap</th>
                     <th className={table.th}>Result</th>
-                    <th className={`${table.th} ${table.optional}`}>Where</th>
+                    {scans.some(knownPlace) && <th className={`${table.th} ${table.optional}`}>Where</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -119,9 +119,11 @@ async function Tag({ params }: Pick<PageProps<"/dashboard/tags/[id]">, "params">
                       <td className={table.td}>
                         <ResultChip value={s.result} />
                       </td>
-                      <td className={`${table.td} ${table.optional} text-ink-soft`}>
-                        <Place city={s.city} country={s.country} />
-                      </td>
+                      {scans.some(knownPlace) && (
+                        <td className={`${table.td} ${table.optional} text-ink-soft`}>
+                          <Place city={s.city} country={s.country} />
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

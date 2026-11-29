@@ -69,13 +69,17 @@ export function Empty({ title, children, action }: { title: string; children: Re
 /** A plain table: hairlines between rows, labels muted, numbers in tabular figures. */
 export const table = {
   wrap: "overflow-x-auto rounded-2xl border border-line",
-  table: "w-full border-collapse text-left text-[15px] sm:min-w-[640px]",
+  table: "w-full border-collapse text-left text-[15px] sm:min-w-[560px]",
   th: "border-b border-line bg-surface px-4 py-2.5 text-[13px] font-medium text-muted",
   td: "border-b border-line px-4 py-3 align-middle",
   /** A column phones can do without. */
   optional: "hidden sm:table-cell",
   row: "transition-colors hover:bg-surface/60 [&:last-child>td]:border-b-0",
 };
+
+/** Whether a tap's place is known (the host's geo headers; none in local development). A column of
+ * nothing but "Unknown" is left out. */
+export const knownPlace = (s: { city: string | null; country: string | null }) => Boolean(s.city || s.country);
 
 export function Place({ city, country }: { city: string | null; country: string | null }) {
   const text = [city, country].filter(Boolean).join(", ");

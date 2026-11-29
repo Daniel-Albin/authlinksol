@@ -13,7 +13,7 @@ export default function OwnedPage() {
     <div className="mx-auto w-full max-w-3xl flex-1 px-5 pt-5 pb-20">
       <SiteHeader />
       <main className="mt-12">
-        <h1 className="text-[32px] leading-tight font-medium tracking-[-0.025em]">Your products</h1>
+        <h1 className="text-[28px] leading-tight font-medium tracking-[-0.025em]">Your products</h1>
         <p className="mt-2 max-w-[60ch] text-ink-soft">Each one has a public record on Solana with you as its owner. Open one to transfer it when you sell it, or to report it stolen.</p>
         <div className="mt-10">
           <Suspense fallback={<Skeleton rows={2} />}>

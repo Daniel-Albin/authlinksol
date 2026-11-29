@@ -69,7 +69,7 @@ async function Product({ params }: Pick<PageProps<"/dashboard/products/[id]">, "
 
 function PublicRecord({ published, total, pending, productId }: { published: boolean; total: number; pending: number; productId: string }) {
   if (!published) return <p className="text-ink-soft">Publish your brand from the overview first. Its tags can go on Solana after that.</p>;
-  if (pending === 0) return <p className="text-ink-soft">All {total} tags are on Solana. Shoppers see their record after a genuine tap.</p>;
+  if (pending === 0) return <p className="text-ink-soft">{total === 1 ? "Its tag is" : `All ${total} tags are`} on Solana. Shoppers see the record after a genuine tap.</p>;
   return (
     <div className="grid gap-4">
       <p className="max-w-[65ch] text-ink-soft">

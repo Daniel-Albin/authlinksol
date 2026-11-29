@@ -41,7 +41,7 @@ async function Product({ params }: Pick<PageProps<"/owned/[tagId]">, "params">) 
           <ProductPhoto src={p.imageUrl} alt={p.product} />
           <p className="text-[15px] text-muted">{p.brand}</p>
           <div className="mt-1 flex flex-wrap items-center gap-3">
-            <h1 className="text-[32px] leading-tight font-medium tracking-[-0.025em]">{p.product}</h1>
+            <h1 className="text-[28px] leading-tight font-medium tracking-[-0.025em]">{p.product}</h1>
             <TagStatusChip status={p.status} />
           </div>
           {p.description && <p className="mt-3 max-w-[60ch] text-ink-soft">{p.description}</p>}

@@ -10,12 +10,14 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "setup:env": "node scripts/setup-env.mjs",
     "auth:generate": "npx -y auth@1.7.25 generate --config scripts/auth-cli.ts --adapter drizzle --dialect postgresql --output src/server/db/auth-schema.ts --yes",
     "demo": "NODE_OPTIONS=--conditions=react-server tsx scripts/demo.ts",
+    "tap": "NODE_OPTIONS=--conditions=react-server tsx scripts/tap.ts",
     "chain:setup": "NODE_OPTIONS=--conditions=react-server tsx scripts/chain-setup.ts"
   },
   "dependencies": {
@@ -33,6 +35,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",

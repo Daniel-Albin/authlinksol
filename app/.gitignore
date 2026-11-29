@@ -43,3 +43,7 @@ next-env.d.ts
 
 # taste-skill working files (screenshots, browser profiles)
 .taste-skill/
+
+# playwright
+/test-results/
+/playwright-report/

@@ -2,6 +2,7 @@ import "server-only";
 import { fetchMaybeTag, type Tag } from "@authlink/client";
 import { address, createSolanaRpc } from "@solana/kit";
 import { env } from "./env";
+import { withRetry } from "./solana/transport";
 
 export function rpc() {
   return createSolanaRpc(env().SOLANA_RPC_URL);
@@ -9,7 +10,7 @@ export function rpc() {
 
 /** The tag's public record on Solana, or null if there isn't one. */
 export async function fetchOnchainTag(tagAddress: string): Promise<Tag | null> {
-  const account = await fetchMaybeTag(rpc(), address(tagAddress));
+  const account = await withRetry(() => fetchMaybeTag(rpc(), address(tagAddress)));
   return account.exists ? account.data : null;
 }
 

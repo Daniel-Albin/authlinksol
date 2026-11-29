@@ -6,7 +6,7 @@ import { authClient } from "@/lib/auth-client";
 import { buttonStyles } from "./ui";
 
 const field =
-  "h-12 w-full rounded-xl border border-line-strong bg-surface px-4 text-base text-ink transition-colors duration-150 hover:border-[#3a4356] focus:border-accent focus:outline-none aria-[invalid=true]:border-danger";
+  "h-12 w-full rounded-xl border border-line-strong bg-surface px-4 text-base text-ink transition-colors duration-150 hover:border-line-hover focus:border-accent focus:outline-none aria-[invalid=true]:border-danger";
 
 type Errors = Partial<Record<"name" | "email" | "password" | "form", string>>;
 
@@ -51,7 +51,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="w-full max-w-sm">
-      <h1 className="text-[32px] leading-tight font-medium tracking-[-0.025em]">
+      <h1 className="text-[28px] leading-tight font-medium tracking-[-0.025em]">
         {claiming
           ? signUp ? "Create an account to claim it" : "Sign in to claim your product"
           : signUp ? "Create your account"

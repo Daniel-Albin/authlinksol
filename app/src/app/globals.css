@@ -1,37 +1,45 @@
 @import "tailwindcss";
 
 /*
- * AuthLink app palette, shared with the landing page (public/landing.html): a blue-black ground, one
- * cornflower accent for actions, selection and focus, and three result colours used only for the
- * verdict of a tap. Dark only: the landing and the result screen it promises are dark.
+ * AuthLink's palette, "Graphite", shared with the landing page (public/landing.html): a neutral charcoal
+ * ground, white for actions, selection and focus, and colour only where it means something: the three
+ * results of a tap (genuine, caution, danger). The mark is the genuine green. Dark only.
  */
 :root {
-  --bg: #0a0d14;
-  --surface: #131824;
-  --surface-2: #1a2131;
-  --line: rgb(233 237 243 / 0.1);
-  --line-strong: rgb(233 237 243 / 0.18);
-  --ink: #e9edf3;
-  --ink-soft: #c9d0db;
-  --muted: #8891a1;
-  --accent: #5ab9fc;
-  --accent-ink: #0a0d14;
-  --genuine: #5fd3a0;
-  --caution: #f2b45a;
-  --danger: #f07088;
+  --bg: #141517;
+  --bg-deep: #101113;
+  --surface: #1c1d20;
+  --surface-2: #26272b;
+  --surface-3: #2f3035;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.15);
+  --line-hover: rgb(255 255 255 / 0.26);
+  --ink: #ededee;
+  --ink-soft: #c4c5c9;
+  --muted: #8b8d93;
+  --accent: #ededee;
+  --accent-hover: #ffffff;
+  --accent-ink: #141517;
+  --genuine: #4fd18b;
+  --caution: #f0b44c;
+  --danger: #f2727f;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-line-hover: var(--line-hover);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-ink: var(--accent-ink);
   --color-genuine: var(--genuine);
   --color-caution: var(--caution);
@@ -54,7 +62,7 @@ body {
 
 /* The parts of the page the browser draws, in the palette. */
 ::selection {
-  background: rgb(90 185 252 / 0.32);
+  background: rgb(255 255 255 / 0.2);
   color: var(--ink);
 }
 
@@ -70,13 +78,13 @@ a {
 }
 
 * {
-  scrollbar-color: #2a3242 transparent;
+  scrollbar-color: #36373c transparent;
   scrollbar-width: thin;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #6f7888;
+  color: #6e7076;
 }
 
 .tabular {
