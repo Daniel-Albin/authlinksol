@@ -117,3 +117,29 @@ export async function ownedLiveTag(manufacturerId: string, tagId: string) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (s: string) => UUID.test(s);
+
+/**
+ * The last week's taps a brand should look at, grouped by tag: copied links, failed checks and
+ * taps on stolen or revoked tags. Genuine taps never appear here.
+ */
+export async function needsAttention(manufacturerId: string) {
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  return db
+    .select({
+      tagId: scans.tagId,
+      serial: tags.serial,
+      uid: tags.uid,
+      product: products.name,
+      result: scans.result,
+      taps: count(),
+      latest: max(scans.createdAt),
+      countries: sql<string[]>`array_remove(array_agg(distinct ${scans.country}), null)`,
+    })
+    .from(scans)
+    .leftJoin(tags, eq(scans.tagId, tags.id))
+    .leftJoin(products, eq(tags.productId, products.id))
+    .where(and(eq(scans.manufacturerId, manufacturerId), gte(scans.createdAt, since), inArray(scans.result, ["replayed", "invalid", "stolen", "revoked", "unknown_tag"])))
+    .groupBy(scans.tagId, tags.serial, tags.uid, products.name, scans.result)
+    .orderBy(desc(max(scans.createdAt)))
+    .limit(20);
+}

@@ -15,7 +15,8 @@
     "db:studio": "drizzle-kit studio",
     "setup:env": "node scripts/setup-env.mjs",
     "auth:generate": "npx -y auth@1.7.25 generate --config scripts/auth-cli.ts --adapter drizzle --dialect postgresql --output src/server/db/auth-schema.ts --yes",
-    "demo": "NODE_OPTIONS=--conditions=react-server tsx scripts/demo.ts"
+    "demo": "NODE_OPTIONS=--conditions=react-server tsx scripts/demo.ts",
+    "chain:setup": "NODE_OPTIONS=--conditions=react-server tsx scripts/chain-setup.ts"
   },
   "dependencies": {
     "@authlink/client": "*",

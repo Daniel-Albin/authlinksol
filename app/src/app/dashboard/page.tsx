@@ -4,7 +4,7 @@ import { Empty, PageHeader, Place, ResultChip, Skeleton, table } from "@/compone
 import { BrandSetupForm, PublishBrandButton } from "@/components/dashboard-client";
 import { LocalTime } from "@/components/local-time";
 import { ButtonLink, Mono } from "@/components/ui";
-import { getOverview } from "@/server/dashboard";
+import { getOverview, needsAttention } from "@/server/dashboard";
 import { env } from "@/server/env";
 import { sessionAndBrand } from "@/server/session-brand";
 import { chainConfigured } from "@/server/solana";
@@ -38,7 +38,7 @@ async function Overview() {
     );
   }
 
-  const o = await getOverview(brand.id);
+  const [o, attention] = await Promise.all([getOverview(brand.id), needsAttention(brand.id)]);
   const week = [
     plural(o.week.genuine, "genuine tap", "genuine taps"),
     plural(o.week.copied, "copied link caught", "copied links caught"),
@@ -71,6 +71,38 @@ async function Overview() {
           Each product gets as many tags as you make of it. Every tag has its own key, made from your brand&rsquo;s.
         </Empty>
       ) : (
+        <>
+        {attention.length > 0 && (
+          <section className="mb-10">
+            <h2 className="mb-3 text-[15px] font-medium text-muted">Needs attention this week</h2>
+            <ul className="border-t border-line">
+              {attention.map((a) => (
+                <li key={`${a.tagId}-${a.result}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line py-3">
+                  <div className="flex min-w-0 flex-wrap items-center gap-3">
+                    <ResultChip value={a.result} />
+                    {a.tagId ? (
+                      <Link href={`/dashboard/tags/${a.tagId}`} className="hover:underline">
+                        <Mono>{a.serial ?? a.uid}</Mono>
+                      </Link>
+                    ) : (
+                      <span className="text-muted">A tag you don&rsquo;t have on file</span>
+                    )}
+                    {a.product && <span className="text-ink-soft">{a.product}</span>}
+                  </div>
+                  <p className="text-[15px] text-ink-soft">
+                    {a.taps} {a.taps === 1 ? "tap" : "taps"}
+                    {a.countries.length > 0 && <> from {a.countries.join(", ")}</>}
+                    {a.latest && (
+                      <span className="text-muted">
+                        , last <LocalTime iso={new Date(a.latest).toISOString()} short />
+                      </span>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section>
           <h2 className="mb-3 text-[15px] font-medium text-muted">Recent taps</h2>
           {o.recent.length === 0 ? (
@@ -116,6 +148,7 @@ async function Overview() {
             </div>
           )}
         </section>
+        </>
       )}
     </div>
   );

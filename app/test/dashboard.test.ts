@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "@/server/db";
 import { user } from "@/server/db/schema";
 import { BrandError, createBrandForUser, getBrandForUser, slugFromName } from "@/server/brands";
-import { getOverview, getProduct, getTag, listProducts, listTags } from "@/server/dashboard";
+import { getOverview, getProduct, getTag, listProducts, listTags, needsAttention } from "@/server/dashboard";
 import { handleTap } from "@/server/scans";
 import { createProduct, provisionTags } from "@/server/tags";
 import { tapInput } from "./fixtures";
@@ -70,5 +70,22 @@ describe("dashboard reads are scoped to the brand", () => {
     const [listed] = await listTags(brand.id);
     expect(listed).toMatchObject({ id: tag.id, genuine: 2 });
     expect((await getTag(brand.id, tag.id))?.scans).toHaveLength(3);
+  });
+});
+
+describe("needs attention", () => {
+  it("groups the week's copied links by tag, with where they came from", async () => {
+    const brand = await createBrandForUser(await newUser(), { name: "Watch", slug: `w-${randomUUID().slice(0, 8)}` });
+    const product = await createProduct({ manufacturerId: brand.id, name: "Dial" });
+    const [tag] = await provisionTags(brand, product.id, 1, "DL");
+    const vt = virtualTag(brand, tag!);
+    const first = tapInput(vt.tap(tagBaseUrl(brand)));
+    await handleTap({ ...first, country: "GB" });
+    await handleTap({ ...first, country: "NG" });
+    await handleTap({ ...first, country: "GH" });
+    const rows = await needsAttention(brand.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ tagId: tag!.id, result: "replayed", taps: 2 });
+    expect([...rows[0]!.countries].sort()).toEqual(["GH", "NG"]);
   });
 });
