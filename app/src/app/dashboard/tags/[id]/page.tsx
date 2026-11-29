@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { setTagStatusAction, testTapAction } from "@/app/dashboard/actions";
+import { testTapAction } from "@/app/dashboard/actions";
 import { Empty, PageHeader, Place, ResultChip, Skeleton, TagStatusChip, table } from "@/components/dashboard";
-import { SubmitButton } from "@/components/dashboard-client";
+import { SubmitButton, TagStatusButton } from "@/components/dashboard-client";
 import { LocalTime } from "@/components/local-time";
 import { Facts, Mono } from "@/components/ui";
 import { getTag } from "@/server/dashboard";
@@ -51,13 +51,11 @@ async function Tag({ params }: Pick<PageProps<"/dashboard/tags/[id]">, "params">
                 <input type="hidden" name="tagId" value={tag.id} />
                 <SubmitButton pending="Tapping…">Test a tap</SubmitButton>
               </form>
-              <form action={setTagStatusAction}>
-                <input type="hidden" name="tagId" value={tag.id} />
-                <input type="hidden" name="intent" value={tag.status === "stolen" ? "clear" : "stolen"} />
-                <SubmitButton variant="secondary" pending="Saving…">
+              {!tag.ownerAddress && (
+                <TagStatusButton tagId={tag.id} intent={tag.status === "stolen" ? "clear" : "stolen"} pending="Saving…">
                   {tag.status === "stolen" ? "Clear stolen report" : "Report stolen"}
-                </SubmitButton>
-              </form>
+                </TagStatusButton>
+              )}
             </>
           ) : undefined
         }
@@ -70,6 +68,7 @@ async function Tag({ params }: Pick<PageProps<"/dashboard/tags/[id]">, "params">
             items={[
               ["Tag ID", <Mono key="uid">{tag.uid.match(/../g)!.join(" ")}</Mono>],
               ["Taps accepted", <span key="c" className="tabular">{tag.lastCounter}</span>],
+              ["Owner", tag.ownerAddress ? <Mono key="ow">{tag.ownerAddress.slice(0, 4)}…{tag.ownerAddress.slice(-4)}</Mono> : "No owner yet"],
               ["Public record", tag.onchainAddress ? (
                 <a key="a" href={explorerUrl(tag.onchainAddress)} target="_blank" rel="noreferrer" className="text-accent underline">
                   <Mono>{tag.onchainAddress.slice(0, 4)}…{tag.onchainAddress.slice(-4)}</Mono>
@@ -83,13 +82,11 @@ async function Tag({ params }: Pick<PageProps<"/dashboard/tags/[id]">, "params">
               <summary className="cursor-pointer list-none text-sm text-muted transition-colors hover:text-danger">Revoke this tag</summary>
               <div className="mt-3 rounded-xl border border-danger/30 bg-danger/5 p-4">
                 <p className="text-[15px] text-ink-soft">Every later tap will show &ldquo;Revoked&rdquo;. This can&rsquo;t be undone.</p>
-                <form action={setTagStatusAction} className="mt-4">
-                  <input type="hidden" name="tagId" value={tag.id} />
-                  <input type="hidden" name="intent" value="revoke" />
-                  <SubmitButton variant="secondary" pending="Revoking…" className="text-danger">
+                <div className="mt-4">
+                  <TagStatusButton tagId={tag.id} intent="revoke" pending="Revoking…" className="text-danger">
                     Revoke tag
-                  </SubmitButton>
-                </form>
+                  </TagStatusButton>
+                </div>
               </div>
             </details>
           )}

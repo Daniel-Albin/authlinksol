@@ -195,7 +195,9 @@ async function OnchainRecord({ tagAddress, maker, viewerWallet }: { tagAddress: 
         items={[
           ["Owner", owner ? (
             owner === viewerWallet ? (
-              <span key="o">You</span>
+              <a key="o" href="/owned" className="text-accent underline">
+                You
+              </a>
             ) : (
               <Mono key="o">{shortAddress(owner)}</Mono>
             )

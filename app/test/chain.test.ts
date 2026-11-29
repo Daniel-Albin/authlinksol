@@ -10,7 +10,9 @@ import { tags, user } from "@/server/db/schema";
 import { createBrandForUser } from "@/server/brands";
 import { ensureConfig, productMetadataHash, type ChainDeps } from "@/server/solana/chain";
 import { publishBrand, publishProductTags } from "@/server/solana";
+import { brandRevoke, brandSetStolen } from "@/server/brand-tags";
 import { claimProduct } from "@/server/claims";
+import { ownedProducts, reportStolen, transferProduct } from "@/server/owners";
 import { handleTap } from "@/server/scans";
 import { createProduct, provisionTags, tagBaseUrl, virtualTag } from "@/server/tags";
 import { walletAddressOf } from "@/server/wallets";
@@ -103,5 +105,63 @@ describe("claiming a product with a fresh tap", () => {
     expect((await claimProduct({ userId: await newShopper(), scanId, tokenScanId: scanId }, deps)).ok).toBe(true);
     const again = await claimProduct({ userId: await newShopper(), scanId, tokenScanId: scanId }, deps);
     expect(again).toEqual({ ok: false, error: "This product already has an owner." });
+  });
+});
+
+describe("owners and brands after the sale", () => {
+  async function claimedProduct() {
+    const { brand, product, rows } = await brandWithTags(1);
+    const published = await publishBrand(brand, deps);
+    await publishProductTags(published, product.id, deps);
+    const [tag] = await db.select().from(tags).where(eq(tags.id, rows[0]!.id));
+    const url = new URL(virtualTag(published, tag!).tap(tagBaseUrl(published)));
+    const { scanId } = await handleTap({ slug: published.slug, e: url.searchParams.get("e"), c: url.searchParams.get("c") });
+    const owner = await shopper();
+    expect((await claimProduct({ userId: owner, scanId, tokenScanId: scanId }, deps)).ok).toBe(true);
+    return { brand: published, tagId: tag!.id, owner };
+  }
+  async function shopper(email = `${randomUUID()}@test.example`) {
+    const id = randomUUID();
+    await db.insert(user).values({ id, name: "Shopper", email, emailVerified: false, createdAt: new Date(), updatedAt: new Date() });
+    return id;
+  }
+  const onchainTag = async (tagId: string) => {
+    const [row] = await db.select().from(tags).where(eq(tags.id, tagId));
+    return { row: row!, chain: getTagDecoder().decode((await deps.transport.accountData(row!.onchainAddress as never))!) };
+  };
+
+  it("transfers to another account by email, on Solana and here", async () => {
+    const { tagId, owner } = await claimedProduct();
+    const email = `${randomUUID()}@test.example`;
+    const buyer = await shopper(email);
+    expect(await transferProduct({ userId: owner, tagId, toEmail: email.toUpperCase() }, deps)).toEqual({ ok: true });
+    const { row, chain } = await onchainTag(tagId);
+    expect(row.ownerAddress).toBe(await walletAddressOf(buyer));
+    expect(isSome(chain.owner) && chain.owner.value).toBe(row.ownerAddress);
+    expect(chain.transferCount).toBe(1);
+    expect((await ownedProducts(buyer)).map((p) => p.tagId)).toContain(tagId);
+    expect(await ownedProducts(owner)).toHaveLength(0);
+    expect((await transferProduct({ userId: owner, tagId, toEmail: email }, deps)).ok).toBe(false);
+  });
+
+  it("lets the owner report it stolen, blocks transfers while stolen, and clears", async () => {
+    const { tagId, owner } = await claimedProduct();
+    expect(await reportStolen({ userId: owner, tagId, stolen: true }, deps)).toEqual({ ok: true });
+    expect((await onchainTag(tagId)).chain.status).toBe(TagStatus.Stolen);
+    const email = `${randomUUID()}@test.example`;
+    await shopper(email);
+    expect((await transferProduct({ userId: owner, tagId, toEmail: email }, deps)).ok).toBe(false);
+    expect(await reportStolen({ userId: owner, tagId, stolen: false }, deps)).toEqual({ ok: true });
+    expect((await onchainTag(tagId)).row.status).toBe("active");
+  });
+
+  it("leaves theft to the owner once sold, and revokes on Solana", async () => {
+    const { brand, tagId } = await claimedProduct();
+    const { row } = await onchainTag(tagId);
+    expect(await brandSetStolen(brand, row, true, deps)).toMatchObject({ ok: false });
+    expect(await brandRevoke(brand, row, deps)).toEqual({ ok: true });
+    const after = await onchainTag(tagId);
+    expect(after.row.status).toBe("revoked");
+    expect(after.chain.status).toBe(TagStatus.Revoked);
   });
 });

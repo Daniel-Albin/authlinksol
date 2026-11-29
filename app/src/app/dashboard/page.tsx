@@ -28,6 +28,12 @@ async function Overview() {
       <div className="max-w-2xl">
         <PageHeader title="Set up your brand" description="Your brand gets its own keys for its tags and an address every tag opens. You can add products and tags right after." />
         <BrandSetupForm appUrl={env().APP_URL} />
+        <p className="mt-10 text-[15px] text-muted">
+          Here for something you bought?{" "}
+          <a href="/owned" className="text-ink underline">
+            See your products
+          </a>
+        </p>
       </div>
     );
   }

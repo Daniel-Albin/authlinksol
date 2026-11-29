@@ -7,6 +7,7 @@ import { db } from "@/server/db";
 import { tags } from "@/server/db/schema";
 import { handleTap } from "@/server/scans";
 import { requireBrand, sessionAndBrand } from "@/server/session-brand";
+import { brandRevoke, brandSetStolen } from "@/server/brand-tags";
 import { chainDeps, publishBrand, publishProductTags } from "@/server/solana";
 import { createProduct, provisionTags, tagBaseUrl, virtualTag } from "@/server/tags";
 
@@ -74,14 +75,25 @@ export async function testTapAction(fd: FormData): Promise<void> {
   redirect(`/scan/${scanId}`);
 }
 
-export async function setTagStatusAction(fd: FormData): Promise<void> {
+export type TagStatusState = { error?: string } | undefined;
+
+/** Report stolen, clear the report, or revoke: on Solana first when the tag is published. */
+export async function setTagStatusAction(_: TagStatusState, fd: FormData): Promise<TagStatusState> {
   const { brand } = await requireBrand();
   const tag = await ownedLiveTag(brand.id, text(fd, "tagId"));
   if (!tag) redirect("/dashboard/tags");
   const intent = text(fd, "intent");
-  const restored = tag.onchainAddress ? "active" : "provisioned";
-  const status = intent === "stolen" ? "stolen" : intent === "revoke" ? "revoked" : intent === "clear" ? restored : null;
-  if (status) await db.update(tags).set({ status }).where(and(eq(tags.id, tag.id), eq(tags.manufacturerId, brand.id)));
+  const deps = tag.onchainAddress ? await chainDeps() : null;
+  let res;
+  try {
+    res =
+      intent === "revoke" ? await brandRevoke(brand, tag, deps)
+      : intent === "stolen" || intent === "clear" ? await brandSetStolen(brand, tag, intent === "stolen", deps)
+      : { ok: false as const, error: "Unknown action." };
+  } catch (e) {
+    return { error: chainError(e) };
+  }
+  if (!res.ok) return { error: res.error };
   redirect(`/dashboard/tags/${tag.id}`);
 }
 

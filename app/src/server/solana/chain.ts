@@ -8,6 +8,9 @@ import {
   getRegisterTagInstructionAsync,
   findConfigPda,
   getClaimTagInstructionAsync,
+  getRevokeTagInstruction,
+  getSetStolenInstruction,
+  getTransferTagInstruction,
 } from "@authlink/client";
 import { getTransferSolInstruction } from "@solana-program/system";
 import {
@@ -115,4 +118,19 @@ export function programError(e: unknown): "TagAlreadyClaimed" | "StaleCounter" |
   if (/StaleCounter|0x1777\b|6007/.test(text)) return "StaleCounter";
   if (/TagNotActive|0x1773\b|6003/.test(text)) return "TagNotActive";
   return null;
+}
+
+/** Resale: the current owner hands the product to `newOwner`. */
+export async function transferTag(deps: ChainDeps, owner: KeyPairSigner, tag: Address, newOwner: Address): Promise<Signature> {
+  return sendInstructions(deps, [getTransferTagInstruction({ owner, tag, newOwner })]);
+}
+
+/** The owner (or, before a sale, the manufacturer's authority) reports it stolen or found. */
+export async function setStolen(deps: ChainDeps, signer: KeyPairSigner, tag: Address, manufacturer: Address, stolen: boolean): Promise<Signature> {
+  return sendInstructions(deps, [getSetStolenInstruction({ signer, tag, manufacturer, stolen })]);
+}
+
+/** Permanent: the manufacturer withdraws the tag. */
+export async function revokeTag(deps: ChainDeps, authority: KeyPairSigner, manufacturer: Address, tag: Address): Promise<Signature> {
+  return sendInstructions(deps, [getRevokeTagInstruction({ manufacturer, authority, tag })]);
 }

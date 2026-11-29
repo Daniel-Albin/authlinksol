@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { addTagsAction, createBrandAction, createProductAction, publishBrandAction, publishTagsAction, type FormState } from "@/app/dashboard/actions";
+import { addTagsAction, createBrandAction, createProductAction, publishBrandAction, publishTagsAction, setTagStatusAction, type FormState } from "@/app/dashboard/actions";
 import { authClient } from "@/lib/auth-client";
 import { buttonStyles } from "./ui";
 
@@ -214,6 +214,37 @@ export function PublishTagsButton({ productId, count }: { productId: string; cou
         Publish {count} {count === 1 ? "tag" : "tags"} on Solana
       </SubmitButton>
       {state?.error && <p className="text-sm text-danger">{state.error}</p>}
+    </form>
+  );
+}
+
+/** Report stolen, clear it or revoke, with Solana's answer shown under the button. */
+export function TagStatusButton({
+  tagId,
+  intent,
+  children,
+  pending,
+  variant = "secondary",
+  className = "",
+}: {
+  tagId: string;
+  intent: "stolen" | "clear" | "revoke";
+  children: React.ReactNode;
+  pending: string;
+  variant?: keyof typeof buttonStyles;
+  className?: string;
+}) {
+  const [state, action] = useActionState(setTagStatusAction, undefined);
+  return (
+    <form action={action} className="grid gap-2">
+      <input type="hidden" name="tagId" value={tagId} />
+      <input type="hidden" name="intent" value={intent} />
+      <div>
+        <SubmitButton variant={variant} pending={pending} className={className}>
+          {children}
+        </SubmitButton>
+      </div>
+      {state?.error && <p className="max-w-xs text-sm text-danger">{state.error}</p>}
     </form>
   );
 }
