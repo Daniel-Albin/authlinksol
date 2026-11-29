@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sage" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AuthLink: anti-counterfeit NFC tags for product brands</title>
+<meta name="description" content="AuthLink tags sign every tap with a key that never leaves the chip, and keep each product's maker and owner on Solana.">
+<meta property="og:title" content="AuthLink: anti-counterfeit NFC tags for product brands">
+<meta property="og:description" content="Shoppers tap the tag with their phone and see if the product is real, who made it and who owns it.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0d14">
+<!-- <link rel="canonical" href="https://[the production domain]/"> once the site has one -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
+  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
+  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
+  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
+  --font-display: "Epilogue", system-ui, sans-serif;
+  --font-text: "Epilogue", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<style>
+/* Page CSS, only inside visuals (sections-library.md). */
+
+/* The hero's phone: 280x570, 8px bezel, radius 32, one screen of the real scan result. */
+.device { position: absolute; width: 280px; height: 570px; overflow: hidden; border: 8px solid #0b0e15; border-radius: 32px; background: #0f1520; color: #e9edf3; font-family: var(--font-text); box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 32px 64px -24px rgba(5,8,14,.55); }
+.ph-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px 8px; font-size: 12px; color: #aab3c2; }
+.ph-url { font-size: 12px; color: #d5dbe4; }
+.ph-body { padding: 20px 20px 0; }
+.ph-maker { margin: 0; font-size: 13px; color: #aab3c2; }
+.ph-verdict { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; font: 500 36px/1.05 var(--font-display); letter-spacing: -0.03em; color: #5fd3a0; }
+.ph-verdict svg { width: 28px; height: 28px; flex: none; }
+.ph-line { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: #d5dbe4; }
+.ph-facts { margin: 20px 0 0; padding: 0; display: grid; gap: 0; border-top: 1px solid rgba(255,255,255,.1); }
+.ph-facts div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 13px; }
+.ph-facts dt { color: #aab3c2; }
+.ph-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.ph-explorer { margin: 16px 0 0; font-size: 13px; color: #8fcdfd; text-decoration: underline; text-underline-offset: 3px; }
+.hero__media .device { top: 72px; right: 56px; }
+#how .device { top: calc(50% - 285px); left: calc(50% - 140px); }
+@media (max-width: 1023px) { .hero__media .device { top: 32px; right: 50%; transform: translateX(50%); } }
+.ph-verdict.is-caution { color: #f2b45a; }
+@media (max-width: 639px) { .device { width: 236px; height: 480px; } .hero__media .device { top: 24px; } #how .device { top: calc(50% - 240px); left: calc(50% - 118px); } .ph-verdict { font-size: 30px; } .hero__media .ly-float { display: none; } }
+
+/* app-frame (sections-library.md, the whole recipe) */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+
+/* The open tag, built from AuthLink's own tag page (no kit fragment shows a tag's tap log). */
+.tagd { padding: 20px 24px; font-size: 13px; color: var(--u-ink); }
+.tagd__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.tagd__id { margin: 0; font: 500 20px/1.2 var(--font-mono); letter-spacing: -0.01em; }
+.tagd__sub { margin: 4px 0 0; color: var(--u-muted); }
+.tagd__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; padding: 14px 0; border-block: 1px solid var(--u-line); }
+.tagd__facts dt { color: var(--u-muted); font-size: 12px; }
+.tagd__facts dd { margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.tagd__label { margin: 20px 0 8px; color: var(--u-muted); font-size: 12px; }
+.tagd__log { list-style: none; margin: 0; padding: 0; }
+.tagd__log li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--u-line); }
+.tagd__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--u-muted); }
+.tagd__dot.is-ok { background: #2f9e6b; }
+.tagd__dot.is-bad { background: #d4485e; }
+.tagd__log .is-bad-row .tagd__what { color: #d4485e; }
+.tagd__where { color: var(--u-muted); }
+.tagd__when { color: var(--u-muted); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* the statement's headline is the moment's visual: set very large, two lines at most */
+#statement .mo-lt__type { font-size: clamp(56px, 15.5vw, 224px); line-height: .95; max-width: none; }
+/* close-word: the name runs from the left line to the right one at every width */
+.closing .close__word { font-size: calc(min(100vw - 2 * var(--gut), 1280px) / 3.9); }
+@media (max-width: 639px) { #statement .mo-lt__type { font-size: clamp(48px, 26vw, 104px); } #how .frame { min-height: 540px; } }
+/* the three steps of a tap: a sequence, so numbered */
+.tap-steps { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; gap: var(--s-6); }
+.tap-steps li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 var(--s-4); }
+.tap-steps .tap-num { grid-row: span 2; font: var(--display-weight) 28px/1.1 var(--font-display); color: var(--accent); }
+.tap-steps h3 { margin: 0; font-size: var(--t-card); font-weight: 500; }
+.tap-steps p { margin: var(--s-2) 0 0; max-width: 42ch; }
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+</head>
+<body>
+<!--
+  kind: software (site-kind software, page type software)
+  deal: hero split (--has ui) · palette blue-black-cornflower (a near-black ground with a cornflower accent, the
+        dark of an NFC chip's inlay and the blue of a phone's tap prompt) · type epilogue (Epilogue + JetBrains Mono) ·
+        radius soft · ground sage · nav-cards re-dealt to nav-centre (no photographs for its panel) · footer-statement
+        re-dealt to footer-columns (on a dark page its lit slab gives the main action a second look) · close-word ·
+        rhythm space (the client asked for a calmer page: the dark band's 2x2 section was cut) · buttons pill ·
+        mark stack · effect painterly-landscape in the hero frame · moment liquid-type (statement)
+  For shoppers and brands only: no links to code or developer detail (the client's direction).
+-->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>AuthLink</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#how">How it works</a></div>
+      <div class="nav__item"><a class="nav__link" href="#brands">Brands</a></div>
+      <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/sign-in">Sign in</a>
+      <a class="btn btn--primary" href="/demo">Try a demo tag</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Anti-counterfeit NFC tags for product brands</h1>
+        <p class="hero__lead">Tap the tag with any iPhone or Android phone to see if the product is genuine, who made it and who owns it now.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/demo">Try a demo tag<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#how">See how it works</a></div>
+      </div>
+      <div class="hero__media span-6 start-7" data-fx="painterly-landscape" data-fx-seed="11"
+           data-fx-palette='{"bg":"#a3b0b6","accent":"#c49a6c"}'
+           data-fx-params='{"blur":1,"brush":0.35,"slope":0,"hillY":0.3,"horizon":0.62}'>
+        <div class="device" role="img" aria-label="A phone showing AuthLink's result after tapping a Highlast Strata Runner: genuine, with its owner and 15 genuine taps">
+          <div class="ph-bar"><span>9:41</span><span class="ph-url">authlink.app</span><span>5G</span></div>
+          <div class="ph-body">
+            <p class="ph-maker">Highlast</p>
+            <p class="ph-verdict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>Genuine</p>
+            <p class="ph-line">The tag on this product passed Highlast&rsquo;s security check.</p>
+            <dl class="ph-facts">
+              <div><dt>Product</dt><dd>Strata Runner</dd></div>
+              <div><dt>Serial number</dt><dd>STR-0001</dd></div>
+              <div><dt>Owner</dt><dd>7xKX&hellip;9FpQ</dd></div>
+              <div><dt>Genuine taps</dt><dd>15</dd></div>
+              <div><dt>Status</dt><dd>Active</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="ly-float">
+          <div class="ly-float__row"><span class="ly-live">Tap 15</span><span>Just now</span></div>
+          <div class="ly-float__title">Strata Runner checked in Leith, Edinburgh</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="how" style="--hm: 2" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="grid fill">
+        <div class="span-5">
+          <h2 id="how-h">How it works</h2>
+          <ol class="tap-steps">
+            <li><span class="tap-num" aria-hidden="true">1</span><h3>Tap the tag</h3><p>Hold your phone near the tag on the product. No app to install.</p></li>
+            <li><span class="tap-num" aria-hidden="true">2</span><h3>AuthLink checks it</h3><p>The chip signs every tap with a key only it holds. AuthLink checks that signature and that the link is new.</p></li>
+            <li><span class="tap-num" aria-hidden="true">3</span><h3>See the result</h3><p>Genuine or not, who made it, who owns it and whether it was reported stolen. A reused link shows as copied.</p></li>
+          </ol>
+        </div>
+        <div class="frame frame--split frame--lit frame--fill span-6 start-7">
+          <div class="device" role="img" aria-label="A phone showing AuthLink's result for a reused link: copied link, tap the tag itself for a fresh check">
+            <div class="ph-bar"><span>9:41</span><span class="ph-url">authlink.app</span><span>5G</span></div>
+            <div class="ph-body">
+              <p class="ph-maker">Highlast</p>
+              <p class="ph-verdict is-caution"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>Copied link</p>
+              <p class="ph-line">This link was used before. Tap the tag itself for a fresh check.</p>
+              <dl class="ph-facts">
+                <div><dt>Product</dt><dd>Strata Runner</dd></div>
+                <div><dt>Serial number</dt><dd>STR-0003</dd></div>
+                <div><dt>This link</dt><dd>Tap 9, Nov 28</dd></div>
+                <div><dt>Latest tap</dt><dd>Tap 12, today</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="statement" aria-labelledby="statement-h">
+    <div class="wrap">
+      <div data-moment="liquid-type" class="section-head" style="max-width:none">
+        <h2 id="statement-h" class="mo-lt__type">Copied tags fail</h2>
+        <p class="t-lead">A QR code or a hologram sticker can be copied in seconds. An AuthLink tag makes a new signature every time it&rsquo;s tapped, so a copy shows up at once.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="brands" aria-labelledby="brands-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="brands-h" class="span-5">The AuthLink dashboard for brands</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Give every product its own tag, then see each tap as it happens, with copied links and stolen items flagged.</p>
+          <a class="link" href="/sign-in">Sign in to your dashboard</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The AuthLink dashboard: a list of Highlast's tags beside tag STR-0001, its owner and its tap history with one copied link from Lagos" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Queued" data-work="Checking" data-done="Owned" data-ui-still>
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="2.5" width="20" height="5.5" rx="2.75"/><rect x="2" y="9.25" width="14" height="5.5" rx="2.75"/><rect x="2" y="16" width="8" height="5.5" rx="2.75"/></svg>Highlast <i>/</i> <b>Tags</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Serial</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>All<em>240</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Owned<em>96</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5M8 10.5v.5"/></svg>Flagged<em>3</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Revoked</span>
+                <span class="ui-win__label">Products</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Strata</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Fieldline</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Serial</span><span>Product</span><span>Status</span><span>Last tap</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SR</span><span class="ui-win__who">STR-0001</span><span class="ui-win__sub">Strata Runner, 15 taps</span><span class="ui-win__st is-done" data-st>Owned</span><span class="ui-win__age">2m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SR</span><span class="ui-win__who">STR-0003</span><span class="ui-win__sub">Strata Runner, 9 taps</span><span class="ui-win__st is-you" data-st>Copied link</span><span class="ui-win__age">41m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FB</span><span class="ui-win__who">FLD-0001</span><span class="ui-win__sub">Fieldline Boot, 22 taps</span><span class="ui-win__st is-done" data-st>Owned</span><span class="ui-win__age">1h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SR</span><span class="ui-win__who">STR-0002</span><span class="ui-win__sub">Strata Runner, 3 taps</span><span class="ui-win__st" data-st>In stock</span><span class="ui-win__age">3h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FB</span><span class="ui-win__who">FLD-0002</span><span class="ui-win__sub">Fieldline Boot, 6 taps</span><span class="ui-win__st is-you" data-st>Stolen</span><span class="ui-win__age">5h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SR</span><span class="ui-win__who">STR-0004</span><span class="ui-win__sub">Strata Runner, 2 taps</span><span class="ui-win__st" data-st>In stock</span><span class="ui-win__age">8h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FB</span><span class="ui-win__who">FLD-0003</span><span class="ui-win__sub">Fieldline Boot, 11 taps</span><span class="ui-win__st is-done" data-st>Owned</span><span class="ui-win__age">1d</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SR</span><span class="ui-win__who">STR-0005</span><span class="ui-win__sub">Strata Runner, 7 taps</span><span class="ui-win__st is-done" data-st>Owned</span><span class="ui-win__age">1d</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FB</span><span class="ui-win__who">FLD-0004</span><span class="ui-win__sub">Fieldline Boot, 1 tap</span><span class="ui-win__st" data-st>In stock</span><span class="ui-win__age">2d</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SR</span><span class="ui-win__who">STR-0006</span><span class="ui-win__sub">Strata Runner, 1 tap</span><span class="ui-win__st" data-st>In stock</span><span class="ui-win__age">2d</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FB</span><span class="ui-win__who">FLD-0005</span><span class="ui-win__sub">Fieldline Boot, 4 taps</span><span class="ui-win__st is-done" data-st>Owned</span><span class="ui-win__age">3d</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="ui ui-panel tagd">
+            <div class="tagd__head">
+              <div><p class="tagd__id">STR-0001</p><p class="tagd__sub">Strata Runner, grey, size 10</p></div>
+              <span class="ui-chip">Owned</span>
+            </div>
+            <dl class="tagd__facts">
+              <div><dt>Owner on Solana</dt><dd>7xKX&hellip;9FpQ</dd></div>
+              <div><dt>Genuine taps</dt><dd>15</dd></div>
+              <div><dt>Registered</dt><dd>Nov 27, 2026</dd></div>
+            </dl>
+            <p class="tagd__label">Taps and record changes</p>
+            <ol class="tagd__log">
+              <li><span class="tagd__dot is-ok"></span><span class="tagd__what">Tap 15, genuine</span><span class="tagd__where">Leith, Edinburgh</span><span class="tagd__when">2m</span></li>
+              <li class="is-bad-row"><span class="tagd__dot is-bad"></span><span class="tagd__what">Tap 12 reused, copied link</span><span class="tagd__where">Lagos</span><span class="tagd__when">41m</span></li>
+              <li><span class="tagd__dot is-ok"></span><span class="tagd__what">Tap 14, genuine</span><span class="tagd__where">Leith, Edinburgh</span><span class="tagd__when">3h</span></li>
+              <li><span class="tagd__dot is-ok"></span><span class="tagd__what">Tap 13, genuine</span><span class="tagd__where">Glasgow</span><span class="tagd__when">Yesterday</span></li>
+              <li><span class="tagd__dot"></span><span class="tagd__what">Claimed by 7xKX&hellip;9FpQ</span><span class="tagd__where">Solana</span><span class="tagd__when">Nov 28</span></li>
+              <li><span class="tagd__dot is-ok"></span><span class="tagd__what">Tap 12, genuine</span><span class="tagd__where">Glasgow</span><span class="tagd__when">Nov 28</span></li>
+              <li><span class="tagd__dot is-ok"></span><span class="tagd__what">Tap 11, genuine</span><span class="tagd__where">Glasgow</span><span class="tagd__when">Nov 28</span></li>
+              <li><span class="tagd__dot"></span><span class="tagd__what">Registered by Highlast</span><span class="tagd__where">Solana</span><span class="tagd__when">Nov 27</span></li>
+              <li><span class="tagd__dot is-ok"></span><span class="tagd__what">Tap 1, first tap</span><span class="tagd__where">Porto</span><span class="tagd__when">Nov 27</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="questions" aria-labelledby="questions-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="questions-h">Questions</h2>
+          <p>What shoppers and brands ask before their first tap.</p>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Do I need an app?</h3><p>No. iPhones and Android phones read the tag on their own, and the result opens in your browser.</p></div>
+          <div class="faq__item"><h3>What if a tag shows a copied link?</h3><p>Someone reused an old link from that tag. Tap the tag itself again: a real tag gives a fresh result every time.</p></div>
+          <div class="faq__item"><h3>Can someone clone an AuthLink tag?</h3><p>Not usefully. The key never leaves the chip, so a copy can&rsquo;t sign new taps.</p></div>
+          <div class="faq__item"><h3>Why is the AuthLink record on Solana?</h3><p>So the record of who made a product and who owns it is public, and no one, AuthLink included, can change it unnoticed.</p></div>
+          <div class="faq__item"><h3>Can I use AuthLink today?</h3><p>Yes, with demo tags you can try right now. Physical tags for brands come next.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Try a demo tag</h2><p class="t-lead">No sign-up. You get a fresh tap and its real result.</p></div>
+        <a class="btn btn--primary" href="/demo">Try a demo tag<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">AuthLink</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>AuthLink</a>
+          <p class="footer__lede">Anti-counterfeit NFC tags with a public record of every product.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#brands">For brands</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#questions">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Account</h3><ul><li><a href="/sign-in">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 AuthLink</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="/demo">Try a demo tag</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

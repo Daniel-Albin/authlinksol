@@ -14,10 +14,10 @@ const { manufacturers, organization, tags } = await import("../src/server/db/sch
 const { createManufacturer, findManufacturerBySlug } = await import("../src/server/manufacturers");
 const { createProduct, provisionTags, tagBaseUrl, virtualTag } = await import("../src/server/tags");
 
-let m = await findManufacturerBySlug("acme");
+let m = await findManufacturerBySlug("highlast");
 if (!m) {
-  const [org] = await db.insert(organization).values({ id: randomUUID(), name: "Acme Footwear", slug: "acme", createdAt: new Date() }).returning();
-  m = await createManufacturer({ organizationId: org!.id, slug: "acme", name: "Acme Footwear" });
+  const [org] = await db.insert(organization).values({ id: randomUUID(), name: "Highlast", slug: "highlast", createdAt: new Date() }).returning();
+  m = await createManufacturer({ organizationId: org!.id, slug: "highlast", name: "Highlast" });
   await db.update(manufacturers).set({ status: "active" }).where(eq(manufacturers.id, m.id));
   const runner = await createProduct({
     manufacturerId: m.id,
@@ -33,7 +33,7 @@ if (!m) {
   });
   await provisionTags(m, runner.id, 3, "STR");
   await provisionTags(m, boot.id, 2, "FLD");
-  console.log("Seeded Acme Footwear with 2 products and 5 tags.\n");
+  console.log("Seeded Highlast with 2 products and 5 tags.\n");
 }
 
 const rows = await db.select().from(tags).where(eq(tags.manufacturerId, m.id)).orderBy(tags.serial);

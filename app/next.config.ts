@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +10,11 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // The landing page is a static page built on the taste-skill kit (public/landing.html, public/assets),
+  // served at the site root. The app pages (/scan, /sign-in, /dashboard) are React.
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", destination: "/landing.html" }], afterFiles: [], fallback: [] };
   },
 };
 
