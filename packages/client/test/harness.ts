@@ -3,13 +3,10 @@
  * and need no validator. Build the program first: `npm run program:build` from the repo root.
  */
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import {
   appendTransactionMessageInstructions,
   createTransactionMessage,
   generateKeyPairSigner,
-  getAddressEncoder,
   lamports,
   pipe,
   setTransactionMessageFeePayerSigner,
@@ -19,9 +16,8 @@ import {
   type KeyPairSigner,
 } from "@solana/kit";
 import { FailedTransactionMetadata, LiteSVM, type TransactionMetadata } from "litesvm";
+import { deployAuthlink } from "../src/testing";
 import {
-  AUTHLINK_PROGRAM_ADDRESS,
-  BPF_LOADER_UPGRADEABLE_ADDRESS,
   findConfigPda,
   findManufacturerPda,
   findProgramDataAddress,
@@ -31,7 +27,6 @@ import {
   getRegisterTagInstructionAsync,
 } from "../src/index";
 
-const PROGRAM_SO = fileURLToPath(new URL("../../../target/deploy/authlink.so", import.meta.url));
 
 type Result = TransactionMetadata | FailedTransactionMetadata;
 
@@ -44,12 +39,11 @@ export class TestEnv {
   ) {}
 
   static async create(): Promise<TestEnv> {
-    if (!existsSync(PROGRAM_SO)) throw new Error(`${PROGRAM_SO} is missing. Run \`npm run program:build\` first.`);
     const svm = new LiteSVM();
     const env = new TestEnv(svm, await generateKeyPairSigner(), await generateKeyPairSigner());
     env.fund(env.admin.address);
     env.fund(env.verifier.address);
-    await env.deployUpgradeable(env.admin.address);
+    await deployAuthlink(svm, env.admin.address);
     return env;
   }
 
@@ -61,38 +55,6 @@ export class TestEnv {
     const s = await generateKeyPairSigner();
     this.fund(s.address);
     return s;
-  }
-
-  /** Writes the program the way `solana program deploy` would, with a known upgrade authority. */
-  private async deployUpgradeable(upgradeAuthority: Address): Promise<void> {
-    const enc = getAddressEncoder();
-    const elf = readFileSync(PROGRAM_SO);
-    const programData = await findProgramDataAddress();
-
-    // UpgradeableLoaderState::ProgramData { slot: 0, upgrade_authority: Some(..) } followed by the ELF
-    const pd = new Uint8Array(45 + elf.length);
-    new DataView(pd.buffer).setUint32(0, 3, true);
-    pd[12] = 1;
-    pd.set(enc.encode(upgradeAuthority), 13);
-    pd.set(elf, 45);
-    this.setRaw(programData, pd, false);
-
-    // UpgradeableLoaderState::Program { programdata_address }
-    const prog = new Uint8Array(36);
-    new DataView(prog.buffer).setUint32(0, 2, true);
-    prog.set(enc.encode(programData), 4);
-    this.setRaw(AUTHLINK_PROGRAM_ADDRESS, prog, true);
-  }
-
-  private setRaw(addr: Address, data: Uint8Array, executable: boolean): void {
-    this.svm.setAccount({
-      address: addr,
-      data,
-      executable,
-      lamports: lamports(this.svm.minimumBalanceForRentExemption(BigInt(data.length))),
-      programAddress: BPF_LOADER_UPGRADEABLE_ADDRESS,
-      space: BigInt(data.length),
-    });
   }
 
   /** Signs with every signer referenced by the instructions; `payer` pays the fee. */

@@ -12,6 +12,10 @@ const schema = z.object({
   /** Salt for hashing scanner IP addresses. */
   AUTHLINK_IP_SALT: z.string().min(16),
   SOLANA_RPC_URL: z.url().default("https://api.devnet.solana.com"),
+  /** The program's admin (its upgrade authority): approves brands and pays their fees. A 64-byte secret as a JSON array, like a Solana CLI keypair file. */
+  AUTHLINK_ADMIN_KEY: z.string().optional(),
+  /** Co-signs ownership claims after a genuine tap. Same format. */
+  AUTHLINK_VERIFIER_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;

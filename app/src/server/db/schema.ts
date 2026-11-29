@@ -5,7 +5,7 @@
  * Columns ending in "Secret" or "Key" hold values sealed with src/server/vault.ts.
  */
 import { sql } from "drizzle-orm";
-import { check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { check, customType, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { organization, user } from "./auth-schema";
 
 export * from "./auth-schema";
@@ -52,6 +52,18 @@ export const products = pgTable(
   },
   (t) => [unique().on(t.manufacturerId, t.sku)],
 );
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/** One photo per product, kept in Postgres (small, resized in the browser before upload). */
+export const productImages = pgTable("product_images", {
+  productId: uuid("product_id")
+    .primaryKey()
+    .references(() => products.id, { onDelete: "cascade" }),
+  contentType: text("content_type").notNull(),
+  bytes: bytea("bytes").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const tagStatus = pgEnum("tag_status", ["provisioned", "active", "stolen", "revoked"]);
 

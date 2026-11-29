@@ -37,9 +37,24 @@ owns it now, and whether it's been reported stolen.
   - The result page shows a verdict (genuine / copied link / not recognized / revoked / stolen / not verified), the product, the Solana record, and tag history. Its seal is a guilloché rosette generated from the tag's UID, so every tag gets its own.
   - `npm run demo -w @authlink/app` seeds a demo manufacturer and prints fresh tap URLs from virtual tags.
   - The Solana record shows "not published yet" until tags are registered on-chain (phase 6).
-- [ ] **6. Manufacturer dashboard.** Product catalog, tag batches (provision, register on-chain), scan analytics, revoke / report.
-- [ ] **7. Ownership and resale.** A buyer connects a Solana wallet after a fresh tap to claim the product, and can transfer it later. The full history is on-chain.
-- [ ] **8. Fraud signals.** Replayed taps, impossible-travel scans, reports of cloned tags, alerts to the manufacturer.
+- [ ] **6. Manufacturer dashboard.**
+  - [x] Brand setup on first sign-in (organization + owner + manufacturer keys in one transaction), its permanent tag address
+  - [x] Products: list, add, details; tags added in batches with continuing serials
+  - [x] Tags: list and detail with every tap, Test a tap (the real check on the virtual tag), Report stolen / clear, Revoke (inline confirm, permanent)
+  - [x] Overview: a sentence for the week (genuine taps, copied links caught, failed checks) and recent taps
+  - [x] Every read and action scoped to the signed-in user's brand (tested)
+  - [x] Publish brand and tags on Solana from the dashboard (AuthLink pays; tested against the program in LiteSVM; live once devnet is deployed)
+- [ ] **7. Ownership and resale.**
+  - [x] A genuine tap leaves a signed, 10-minute, httpOnly cookie in that browser: proof it holds the product
+  - [x] Claim from the result page: sign in with email, AuthLink creates a wallet for you (key sealed in the vault), the verifier co-signs `claim_tag` with the tap's counter, and you're the owner on Solana
+  - [x] "You" as the owner on your own result page; sign-in returns you to the product
+  - [ ] Your own wallet instead of the AuthLink-held one (wallet signs in the browser)
+  - [x] Owners: "Your products" lists what you own; transfer to another account by email; report stolen and clear it (all on Solana, tested in LiteSVM)
+  - [x] Brands' stolen and revoke actions sign on Solana once a tag is published; after a sale, theft is the owner's to report
+- [ ] **8. Fraud signals.**
+  - [x] "Needs attention this week" on the overview: copied links, failed checks and taps on stolen or revoked tags, grouped by tag with the countries they came from
+  - Skipped on purpose: impossible-travel alerts. With signed taps a clone can't pass at all and copies are already caught by the counter, so "tapped in two countries" would mostly flag innocent cases.
+  - [ ] Email the brand when something needs attention
 - [ ] **9. Ship.** Deploy (Vercel + hosted Postgres + devnet), CI, architecture diagram, demo seed data, update the portfolio entry.
 
 ## Custody

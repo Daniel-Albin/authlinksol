@@ -1,76 +1,84 @@
 @import "tailwindcss";
 
 /*
- * Security-printing palette: intaglio ink on cool banknote paper. Verdict colors are the
- * inks used on currency: green for genuine, amber for "look again", red for "don't trust it".
+ * AuthLink app palette, shared with the landing page (public/landing.html): a blue-black ground, one
+ * cornflower accent for actions, selection and focus, and three result colours used only for the
+ * verdict of a tap. Dark only: the landing and the result screen it promises are dark.
  */
 :root {
-  --paper: #ebefea;
-  --paper-raised: #f4f6f2;
-  --ink: #18283a;
-  --muted: #56656b;
-  --rule: #c9d1cb;
-  --genuine: #1d6a55;
-  --caution: #8f5c05;
-  --danger: #a2223a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0f1a26;
-    --paper-raised: #152333;
-    --ink: #e3e9e4;
-    --muted: #93a2a6;
-    --rule: #26364a;
-    --genuine: #5fbf9f;
-    --caution: #e0a13a;
-    --danger: #f07088;
-  }
+  --bg: #0a0d14;
+  --surface: #131824;
+  --surface-2: #1a2131;
+  --line: rgb(233 237 243 / 0.1);
+  --line-strong: rgb(233 237 243 / 0.18);
+  --ink: #e9edf3;
+  --ink-soft: #c9d0db;
+  --muted: #8891a1;
+  --accent: #5ab9fc;
+  --accent-ink: #0a0d14;
+  --genuine: #5fd3a0;
+  --caution: #f2b45a;
+  --danger: #f07088;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-raised: var(--paper-raised);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
-  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-genuine: var(--genuine);
   --color-caution: var(--caution);
   --color-danger: var(--danger);
-  --font-sans: var(--font-schibsted);
+  --font-sans: var(--font-epilogue);
+  --font-mono: var(--font-jetbrains);
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
-  font-feature-settings: "tnum" 0;
+  caret-color: var(--accent);
+}
+
+/* The parts of the page the browser draws, in the palette. */
+::selection {
+  background: rgb(90 185 252 / 0.32);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 6px;
 }
 
-/* The seal lands once, like a stamp. */
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: rotate(-9deg) scale(1.25);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(-9deg) scale(1);
-  }
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
 }
 
-.seal {
-  transform: rotate(-9deg);
-  animation: stamp 420ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+* {
+  scrollbar-color: #2a3242 transparent;
+  scrollbar-width: thin;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .seal {
-    animation: none;
-  }
+input::placeholder,
+textarea::placeholder {
+  color: #6f7888;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

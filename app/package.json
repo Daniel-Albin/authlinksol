@@ -15,11 +15,13 @@
     "db:studio": "drizzle-kit studio",
     "setup:env": "node scripts/setup-env.mjs",
     "auth:generate": "npx -y auth@1.7.25 generate --config scripts/auth-cli.ts --adapter drizzle --dialect postgresql --output src/server/db/auth-schema.ts --yes",
-    "demo": "NODE_OPTIONS=--conditions=react-server tsx scripts/demo.ts"
+    "demo": "NODE_OPTIONS=--conditions=react-server tsx scripts/demo.ts",
+    "chain:setup": "NODE_OPTIONS=--conditions=react-server tsx scripts/chain-setup.ts"
   },
   "dependencies": {
     "@authlink/client": "*",
     "@authlink/sdm": "*",
+    "@solana-program/system": "^0.16.0",
     "@solana/kit": "^8.6.0",
     "better-auth": "1.7.25",
     "drizzle-orm": "^0.45.4",
@@ -39,6 +41,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "litesvm": "^1.6.2",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
