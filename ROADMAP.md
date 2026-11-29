@@ -1,0 +1,53 @@
+# AuthLink roadmap
+
+AuthLink proves a physical product is genuine. Each product carries an NXP NTAG 424 DNA tag that
+signs every tap with a secret key and a counter that only goes up. The server checks the
+signature and the counter, then shows the product's public record on Solana: who made it, who
+owns it now, and whether it's been reported stolen.
+
+## Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Scope | Full product: multiple manufacturers, accounts, ownership transfer, analytics, fraud signals |
+| Backend | TypeScript in Next.js (route handlers + server actions). The old Flask verifier is gone. |
+| Frontend | Fresh Next.js app in `app/`. Not ported from the capstone team's dashboard. |
+| Tags | Simulated (`VirtualTag`) until real NTAG 424 DNA tags are bought. Same URLs and crypto as real tags. |
+| Local DB | Postgres in Docker |
+| Chain | Solana devnet, Anchor 1.0 program, built in Docker (`scripts/in-docker.sh`) |
+| Solana JS | `@solana/kit` everywhere, with a Codama-generated client. Tests run the compiled program in LiteSVM. |
+
+## Phases
+
+- [x] **1. Clean up.** Removed the committed Python venv, broken tests, duplicate lockfiles and the Flask backend. Set up an npm workspace.
+- [x] **2. Tag crypto (`packages/sdm`).** SUN message decryption and MAC check per NXP AN12196, AN10922 per-tag key diversification and a virtual tag simulator. Tested against the RFC 4493, AN12196 and AN10922 published values.
+- [ ] **3. Solana program (`programs/authlink`).**
+  - [x] Config with an admin and a verifier key. Only the upgrade authority can initialize, so the deploy can't be front-run.
+  - [x] Manufacturer accounts the admin creates, suspends and reinstates
+  - [x] Tag accounts (PDA from the UID) that only an active manufacturer can create; a UID can be registered once, ever
+  - [x] First claim needs the verifier to co-sign after checking a fresh tap, and a counter newer than the last claim. Later transfers need the current owner.
+  - [x] Status: active / stolen (owner, or manufacturer before sale) / revoked (manufacturer, permanent), with events for every change
+  - [x] Typed client generated from the IDL (Codama, `@solana/kit`) and 28 LiteSVM tests, including a tap-to-claim test through `@authlink/sdm`
+  - [ ] Deploy to devnet. Initialize once the web app's verifier key exists (phase 4).
+- [x] **4. Web app foundation (`app/`).** Next.js 16 (App Router, Cache Components), Postgres in Docker + Drizzle migrations, Better Auth email/password sign-in with admin and organization plugins (each manufacturer is an organization). Secrets validated from env. A vault seals keys at rest with AES-256-GCM, with each value bound to its row so it can't be swapped. Schema for manufacturers, products, tags, scans and buyer wallets.
+- [x] **5. Verify flow.**
+  - `/t/[manufacturer]?e=…&c=…` is a route handler. It verifies once, records the scan, and redirects to `/scan/[id]`, so refreshing or sharing the result can't replay the tap.
+  - Replay protection is one conditional UPDATE (`last_counter < new`), so racing requests can't both pass (tested with 8 concurrent copies of one URL).
+  - Scans are logged with result, counter, country/city from Vercel's headers, and a salted IP hash (never the IP itself).
+  - The result page shows a verdict (genuine / copied link / not recognized / revoked / stolen / not verified), the product, the Solana record, and tag history. Its seal is a guilloché rosette generated from the tag's UID, so every tag gets its own.
+  - `npm run demo -w @authlink/app` seeds a demo manufacturer and prints fresh tap URLs from virtual tags.
+  - The Solana record shows "not published yet" until tags are registered on-chain (phase 6).
+- [ ] **6. Manufacturer dashboard.** Product catalog, tag batches (provision, register on-chain), scan analytics, revoke / report.
+- [ ] **7. Ownership and resale.** A buyer connects a Solana wallet after a fresh tap to claim the product, and can transfer it later. The full history is on-chain.
+- [ ] **8. Fraud signals.** Replayed taps, impossible-travel scans, reports of cloned tags, alerts to the manufacturer.
+- [ ] **9. Ship.** Deploy (Vercel + hosted Postgres + devnet), CI, architecture diagram, demo seed data, update the portfolio entry.
+
+## Custody
+
+- **Manufacturers:** sign in with email and password. AuthLink holds a Solana key for each manufacturer, encrypted at rest, and pays their fees.
+- **Buyers:** either sign in with email (AuthLink holds a key for them, which they can export later) or connect their own Solana wallet.
+- **The program doesn't care.** A manufacturer authority or owner is just a public key, so a manufacturer can switch to their own wallet later without changing the program.
+
+## Open questions
+
+- **Where do product details live?** Probably name, images and specs off-chain in Postgres, with a hash on-chain so edits can be detected.
