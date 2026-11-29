@@ -6,8 +6,8 @@ import { randomBytes } from "node:crypto";
 import { deriveTagKey, parseSunParams, randomUid, verifySunMessage, VirtualTag } from "@authlink/sdm";
 import { generateKeyPairSigner, isSome } from "@solana/kit";
 import { expect, it } from "vitest";
-import { getClaimTagInstructionAsync, getTagDecoder } from "../src/index.js";
-import { TestEnv } from "./harness.js";
+import { getClaimTagInstructionAsync, getTagDecoder } from "../src/index";
+import { TestEnv } from "./harness";
 
 it("lets a buyer claim a product by tapping it", async () => {
   const env = await TestEnv.create();

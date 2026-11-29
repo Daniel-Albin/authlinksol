@@ -13,7 +13,7 @@
  * References: NXP NT4H2421Gx datasheet §9.3, NXP AN12196 §3.
  */
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { aesCbcDecrypt, aesCbcEncrypt, assertKey, BLOCK, cmac } from "./aes.js";
+import { aesCbcDecrypt, aesCbcEncrypt, assertKey, BLOCK, cmac } from "./aes";
 
 export const UID_LENGTH = 7;
 export const MAC_LENGTH = 8;

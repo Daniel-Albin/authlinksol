@@ -8,7 +8,7 @@ import {
   verifySunMessage,
   VirtualTag,
   type VerifySunOptions,
-} from "../src/index.js";
+} from "../src/index";
 
 const metaReadKey = randomBytes(16);
 const masterKey = randomBytes(16);

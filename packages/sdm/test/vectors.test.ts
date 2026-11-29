@@ -2,8 +2,8 @@
  * Published test vectors. These are the source of truth: if one fails, the code is wrong.
  */
 import { describe, expect, it } from "vitest";
-import { cmac, decryptPiccData, diversifyKey, verifySunMessage } from "../src/index.js";
-import { cmacSubkeys } from "../src/aes.js";
+import { cmac, decryptPiccData, diversifyKey, verifySunMessage } from "../src/index";
+import { cmacSubkeys } from "../src/aes";
 
 const hex = (s: string) => Buffer.from(s.replace(/\s/g, ""), "hex");
 

@@ -26,8 +26,8 @@ import {
   getUpdateConfigInstructionAsync,
   getUpdateTagMetadataInstruction,
   TagStatus,
-} from "../src/index.js";
-import { errorOf, randomUid, TestEnv } from "./harness.js";
+} from "../src/index";
+import { errorOf, randomUid, TestEnv } from "./harness";
 
 let env: TestEnv;
 beforeEach(async () => {

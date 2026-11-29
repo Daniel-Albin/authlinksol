@@ -37,6 +37,7 @@ docker compose up -d                 # local Postgres
 npm run setup:env -w @authlink/app   # writes app/.env.local with random dev secrets
 npm run db:migrate -w @authlink/app
 npm run dev                          # http://localhost:3001
+npm run demo -w @authlink/app        # seed demo data and print tap URLs to open
 ```
 
 The first program build takes a couple of minutes on Apple Silicon (the image is x86 and runs under emulation); later builds are cached.

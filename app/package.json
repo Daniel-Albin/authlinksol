@@ -2,6 +2,7 @@
   "name": "@authlink/app",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
@@ -13,7 +14,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "setup:env": "node scripts/setup-env.mjs",
-    "auth:generate": "npx -y auth@1.7.25 generate --config scripts/auth-cli.ts --adapter drizzle --dialect postgresql --output src/server/db/auth-schema.ts --yes"
+    "auth:generate": "npx -y auth@1.7.25 generate --config scripts/auth-cli.ts --adapter drizzle --dialect postgresql --output src/server/db/auth-schema.ts --yes",
+    "demo": "NODE_OPTIONS=--conditions=react-server tsx scripts/demo.ts"
   },
   "dependencies": {
     "@authlink/client": "*",
@@ -38,6 +40,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

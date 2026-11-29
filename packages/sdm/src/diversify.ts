@@ -4,8 +4,8 @@
  * Gives every tag its own key derived from one master key, so pulling the key out of a
  * single tag doesn't let anyone forge the others.
  */
-import { aesCbcEncrypt, assertKey, cmacSubkeys, padIso9797, xor } from "./aes.js";
-import { UID_LENGTH } from "./sun.js";
+import { aesCbcEncrypt, assertKey, cmacSubkeys, padIso9797, xor } from "./aes";
+import { UID_LENGTH } from "./sun";
 
 const DIV_CONST_AES128 = 0x01;
 

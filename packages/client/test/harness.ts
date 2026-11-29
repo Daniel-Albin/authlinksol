@@ -29,7 +29,7 @@ import {
   getCreateManufacturerInstructionAsync,
   getInitializeInstructionAsync,
   getRegisterTagInstructionAsync,
-} from "../src/index.js";
+} from "../src/index";
 
 const PROGRAM_SO = fileURLToPath(new URL("../../../target/deploy/authlink.so", import.meta.url));
 

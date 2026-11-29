@@ -5,6 +5,8 @@ const schema = z.object({
   DATABASE_URL: z.url(),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url().default("http://localhost:3001"),
+  /** Public base URL. Programmed into every tag, so it must stay stable in production. */
+  APP_URL: z.url().default("http://localhost:3001"),
   /** 32 random bytes, base64. Seals keys stored in the database. Losing it makes them unreadable. */
   AUTHLINK_ENCRYPTION_KEY: z.string().min(40),
   /** Salt for hashing scanner IP addresses. */

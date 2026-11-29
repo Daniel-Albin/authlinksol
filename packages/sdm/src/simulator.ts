@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { computeSdmMac, encryptPiccData, MAX_COUNTER, UID_LENGTH } from "./sun.js";
+import { computeSdmMac, encryptPiccData, MAX_COUNTER, UID_LENGTH } from "./sun";
 
 export interface VirtualTagKeys {
   metaReadKey: Uint8Array;
