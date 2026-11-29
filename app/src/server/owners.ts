@@ -17,6 +17,7 @@ export async function ownedProducts(userId: string) {
       uid: tags.uid,
       status: tags.status,
       product: products.name,
+      imageUrl: products.imageUrl,
       brand: manufacturers.name,
     })
     .from(tags)
@@ -24,6 +25,32 @@ export async function ownedProducts(userId: string) {
     .innerJoin(manufacturers, eq(tags.manufacturerId, manufacturers.id))
     .where(eq(tags.ownerAddress, address))
     .orderBy(products.name);
+}
+
+/** One product the shopper owns, with what its own page shows; null if it isn't theirs. */
+export async function ownedProduct(userId: string, tagId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(tagId)) return null;
+  const address = await walletAddressOf(userId);
+  if (!address) return null;
+  const [row] = await db
+    .select({
+      tagId: tags.id,
+      serial: tags.serial,
+      uid: tags.uid,
+      status: tags.status,
+      onchainAddress: tags.onchainAddress,
+      product: products.name,
+      description: products.description,
+      sku: products.sku,
+      imageUrl: products.imageUrl,
+      brand: manufacturers.name,
+    })
+    .from(tags)
+    .innerJoin(products, eq(tags.productId, products.id))
+    .innerJoin(manufacturers, eq(tags.manufacturerId, manufacturers.id))
+    .where(and(eq(tags.id, tagId), eq(tags.ownerAddress, address)))
+    .limit(1);
+  return row ?? null;
 }
 
 type Result = { ok: true } | { ok: false; error: string };

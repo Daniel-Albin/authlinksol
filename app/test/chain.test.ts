@@ -12,7 +12,7 @@ import { ensureConfig, productMetadataHash, type ChainDeps } from "@/server/sola
 import { publishBrand, publishProductTags } from "@/server/solana";
 import { brandRevoke, brandSetStolen } from "@/server/brand-tags";
 import { claimProduct } from "@/server/claims";
-import { ownedProducts, reportStolen, transferProduct } from "@/server/owners";
+import { ownedProduct, ownedProducts, reportStolen, transferProduct } from "@/server/owners";
 import { handleTap } from "@/server/scans";
 import { createProduct, provisionTags, tagBaseUrl, virtualTag } from "@/server/tags";
 import { walletAddressOf } from "@/server/wallets";
@@ -163,5 +163,22 @@ describe("owners and brands after the sale", () => {
     const after = await onchainTag(tagId);
     expect(after.row.status).toBe("revoked");
     expect(after.chain.status).toBe(TagStatus.Revoked);
+  });
+});
+
+describe("an owned product's page data", () => {
+  it("is visible to its owner only", async () => {
+    const { brand, product, rows } = await brandWithTags(1);
+    const published = await publishBrand(brand, deps);
+    await publishProductTags(published, product.id, deps);
+    const [tag] = await db.select().from(tags).where(eq(tags.id, rows[0]!.id));
+    const url = new URL(virtualTag(published, tag!).tap(tagBaseUrl(published)));
+    const { scanId } = await handleTap({ slug: published.slug, e: url.searchParams.get("e"), c: url.searchParams.get("c") });
+    const owner = randomUUID();
+    const other = randomUUID();
+    for (const id of [owner, other]) await db.insert(user).values({ id, name: "S", email: `${id}@test.example`, emailVerified: false, createdAt: new Date(), updatedAt: new Date() });
+    await claimProduct({ userId: owner, scanId, tokenScanId: scanId }, deps);
+    expect(await ownedProduct(owner, tag!.id)).toMatchObject({ tagId: tag!.id, product: "Field Watch", sku: "FW-1" });
+    expect(await ownedProduct(other, tag!.id)).toBeNull();
   });
 });

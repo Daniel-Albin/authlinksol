@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Empty, PageHeader, Skeleton, table } from "@/components/dashboard";
-import { ButtonLink, Mono } from "@/components/ui";
+import { ButtonLink, Mono, Thumb } from "@/components/ui";
 import { listProducts } from "@/server/dashboard";
 import { requireBrand } from "@/server/session-brand";
 
@@ -31,7 +31,7 @@ async function Products() {
             <thead>
               <tr>
                 <th className={table.th}>Product</th>
-                <th className={table.th}>SKU</th>
+                <th className={table.th}>Product code</th>
                 <th className={`${table.th} text-right`}>Tags</th>
               </tr>
             </thead>
@@ -39,7 +39,8 @@ async function Products() {
               {rows.map((p) => (
                 <tr key={p.id} className={table.row}>
                   <td className={table.td}>
-                    <Link href={`/dashboard/products/${p.id}`} className="font-medium hover:underline">
+                    <Link href={`/dashboard/products/${p.id}`} className="flex items-center gap-3 font-medium hover:underline">
+                      <Thumb src={p.imageUrl} />
                       {p.name}
                     </Link>
                   </td>

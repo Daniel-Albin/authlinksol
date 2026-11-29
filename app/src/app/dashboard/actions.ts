@@ -8,6 +8,7 @@ import { tags } from "@/server/db/schema";
 import { handleTap } from "@/server/scans";
 import { requireBrand, sessionAndBrand } from "@/server/session-brand";
 import { brandRevoke, brandSetStolen } from "@/server/brand-tags";
+import { ImageError, removeProductImage, saveProductImage } from "@/server/images";
 import { chainDeps, publishBrand, publishProductTags } from "@/server/solana";
 import { createProduct, provisionTags, tagBaseUrl, virtualTag } from "@/server/tags";
 
@@ -33,7 +34,7 @@ export async function createProductAction(_: FormState, fd: FormData): Promise<F
   const values = { name: text(fd, "name"), sku: text(fd, "sku"), description: text(fd, "description") };
   const fieldErrors: Record<string, string> = {};
   if (!values.name || values.name.length > 120) fieldErrors.name = "Write the product's name, up to 120 characters.";
-  if (values.sku.length > 40) fieldErrors.sku = "Keep the SKU to 40 characters.";
+  if (values.sku.length > 40) fieldErrors.sku = "Keep the product code to 40 characters.";
   if (values.description.length > 500) fieldErrors.description = "Keep the description to 500 characters.";
   if (Object.keys(fieldErrors).length) return { fieldErrors, values };
 
@@ -41,7 +42,7 @@ export async function createProductAction(_: FormState, fd: FormData): Promise<F
   try {
     id = (await createProduct({ manufacturerId: brand.id, name: values.name, sku: values.sku || undefined, description: values.description || undefined })).id;
   } catch (e) {
-    if (isUniqueViolation(e)) return { fieldErrors: { sku: "Another product already uses this SKU." }, values };
+    if (isUniqueViolation(e)) return { fieldErrors: { sku: "Another product already uses this code." }, values };
     throw e;
   }
   redirect(`/dashboard/products/${id}`);
@@ -127,4 +128,26 @@ export async function publishTagsAction(_: PublishState, fd: FormData): Promise<
     return { error: chainError(e) };
   }
   redirect(`/dashboard/products/${product.id}`);
+}
+
+export type PhotoResult = { error?: string };
+
+/** Saves a product photo (already resized in the browser). Returns rather than redirects, so the page just refreshes. */
+export async function uploadPhotoAction(fd: FormData): Promise<PhotoResult> {
+  const { brand } = await requireBrand();
+  const file = fd.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a photo first." };
+  try {
+    await saveProductImage(brand.id, text(fd, "productId"), { type: file.type, bytes: Buffer.from(await file.arrayBuffer()) });
+  } catch (e) {
+    if (e instanceof ImageError) return { error: e.message };
+    throw e;
+  }
+  return {};
+}
+
+export async function removePhotoAction(fd: FormData): Promise<PhotoResult> {
+  const { brand } = await requireBrand();
+  await removeProductImage(brand.id, text(fd, "productId"));
+  return {};
 }

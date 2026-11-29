@@ -82,3 +82,20 @@ export function Facts({ items }: { items: [string, React.ReactNode][] }) {
 export function Mono({ children }: { children: React.ReactNode }) {
   return <span className="font-mono text-[14px] tracking-tight">{children}</span>;
 }
+
+/** A small square of the product's photo, or an empty tile of the same size. */
+export function Thumb({ src, size = "size-10" }: { src: string | null; size?: string }) {
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" className={`${size} flex-none rounded-lg border border-line object-cover`} />
+  ) : (
+    <span aria-hidden="true" className={`${size} flex-none rounded-lg border border-line bg-surface`} />
+  );
+}
+
+/** The product's photo at full column width; nothing at all when there isn't one. */
+export function ProductPhoto({ src, alt }: { src: string | null; alt: string }) {
+  if (!src) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={alt} className="mb-6 aspect-[4/3] w-full rounded-2xl border border-line bg-surface object-cover" />;
+}

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Empty, PageHeader, Skeleton } from "@/components/dashboard";
 import { AddTagsForm, PublishTagsButton } from "@/components/dashboard-client";
+import { PhotoUpload } from "@/components/photo-upload";
 import { TagsTable } from "@/components/tags-table";
 import { Facts, Mono } from "@/components/ui";
 import { getProduct, listTags } from "@/server/dashboard";
@@ -37,8 +38,13 @@ async function Product({ params }: Pick<PageProps<"/dashboard/products/[id]">, "
     <div className="max-w-5xl">
       <PageHeader title={product.name} description={product.description ?? undefined} back={{ href: "/dashboard/products", label: "Products" }} />
       <div className="mb-10 max-w-lg">
-        <Facts items={[["SKU", product.sku ? <Mono key="sku">{product.sku}</Mono> : "None"], ["Tags", <span key="n" className="tabular">{rows.length}</span>]]} />
+        <Facts items={[["Product code", product.sku ? <Mono key="sku">{product.sku}</Mono> : "None"], ["Tags", <span key="n" className="tabular">{rows.length}</span>]]} />
       </div>
+
+      <section className="mb-10">
+        <h2 className="mb-4 text-lg font-medium">Photo</h2>
+        <PhotoUpload productId={product.id} current={product.imageUrl} name={product.name} />
+      </section>
 
       <section className="mb-10">
         <h2 className="mb-1 text-lg font-medium">Add tags</h2>

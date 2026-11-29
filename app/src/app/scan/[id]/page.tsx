@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ClaimButton } from "@/components/claim-button";
 import { LocalTime } from "@/components/local-time";
-import { ButtonLink, Facts, Logo, Mono, toneText, VerdictIcon, type Tone } from "@/components/ui";
+import { ButtonLink, Facts, Mono, ProductPhoto, toneText, VerdictIcon, type Tone } from "@/components/ui";
+import { SiteHeader } from "@/components/site-header";
 import { getSession } from "@/server/auth";
 import { explorerUrl, fetchOnchainTag } from "@/server/chain";
 import { claimBlock } from "@/server/claims";
@@ -43,9 +44,7 @@ function verdict(result: ScanResult, maker: string): { tone: Tone; title: string
 export default function ScanPage({ params }: PageProps<"/scan/[id]">) {
   return (
     <div className="mx-auto w-full max-w-[34rem] flex-1 px-5 pt-5 pb-20">
-      <header className="flex h-11 items-center">
-        <Logo />
-      </header>
+      <SiteHeader />
       <Suspense fallback={<ResultSkeleton />}>
         <Result params={params} />
       </Suspense>
@@ -126,11 +125,12 @@ async function Result({ params }: Pick<PageProps<"/scan/[id]">, "params">) {
 
       {view.product && (
         <Section title="Product">
+          <ProductPhoto src={view.product.imageUrl} alt={view.product.name} />
           <p className="text-[22px] font-medium tracking-tight">{view.product.name}</p>
           {view.product.description && <p className="mt-1.5 mb-5 max-w-[60ch] text-ink-soft">{view.product.description}</p>}
           <Facts
             items={[
-              ["SKU", view.product.sku && <Mono>{view.product.sku}</Mono>],
+              ["Product code", view.product.sku && <Mono>{view.product.sku}</Mono>],
               ["Serial number", view.tag?.serial && <Mono>{view.tag.serial}</Mono>],
             ]}
           />

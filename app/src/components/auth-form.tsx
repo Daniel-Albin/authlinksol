@@ -41,7 +41,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       setErrors({ form: error.status === 401 ? "That email and password don’t match an account." : (error.message ?? "Something went wrong. Try again.") });
       return;
     }
-    router.push(next ?? "/dashboard");
+    router.push(next ?? "/start");
     router.refresh();
   }
 

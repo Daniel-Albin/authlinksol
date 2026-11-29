@@ -153,7 +153,7 @@ export function ProductForm() {
       <Field id="name" label="Product name" error={err(state, "name")}>
         <input id="name" name="name" defaultValue={v.name} className={inputClass} aria-invalid={!!err(state, "name")} aria-describedby={describedBy(state, "name")} />
       </Field>
-      <Field id="sku" label="SKU" error={err(state, "sku")} hint="Optional. Shown to shoppers on the result page.">
+      <Field id="sku" label="Product code (SKU)" error={err(state, "sku")} hint="Optional. Your code for this exact version, like RSJ-24. Shoppers see it as the product code.">
         <input id="sku" name="sku" defaultValue={v.sku} autoCapitalize="characters" className={`${inputClass} font-mono text-[15px]`} aria-invalid={!!err(state, "sku")} aria-describedby={describedBy(state, "sku")} />
       </Field>
       <Field id="description" label="Description" error={err(state, "description")} hint="Optional. One or two sentences shoppers see after a tap.">

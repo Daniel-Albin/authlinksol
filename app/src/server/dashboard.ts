@@ -49,7 +49,7 @@ export async function recentScans(manufacturerId: string, limit: number, tagId?:
 
 export async function listProducts(manufacturerId: string) {
   return db
-    .select({ id: products.id, name: products.name, sku: products.sku, createdAt: products.createdAt, tags: count(tags.id) })
+    .select({ id: products.id, name: products.name, sku: products.sku, imageUrl: products.imageUrl, createdAt: products.createdAt, tags: count(tags.id) })
     .from(products)
     .leftJoin(tags, eq(tags.productId, products.id))
     .where(eq(products.manufacturerId, manufacturerId))

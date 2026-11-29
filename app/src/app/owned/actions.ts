@@ -31,11 +31,12 @@ export async function transferAction(_: OwnerState, fd: FormData): Promise<Owner
 export async function stolenAction(_: OwnerState, fd: FormData): Promise<OwnerState> {
   const { userId, deps } = await prepare();
   if (!deps) return { error: "Reporting isn’t set up on this server." };
+  const tagId = String(fd.get("tagId") ?? "");
   try {
-    const res = await reportStolen({ userId, tagId: String(fd.get("tagId") ?? ""), stolen: fd.get("stolen") === "true" }, deps);
+    const res = await reportStolen({ userId, tagId, stolen: fd.get("stolen") === "true" }, deps);
     if (!res.ok) return { error: res.error };
   } catch (e) {
     return { error: failed(e) };
   }
-  redirect("/owned");
+  redirect(`/owned/${tagId}`);
 }
