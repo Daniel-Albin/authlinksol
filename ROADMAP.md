@@ -29,7 +29,7 @@ owns it now, and whether it's been reported stolen.
   - [x] Status: active / stolen (owner, or manufacturer before sale) / revoked (manufacturer, permanent), with events for every change
   - [x] Typed client generated from the IDL (Codama, `@solana/kit`) and 28 LiteSVM tests, including a tap-to-claim test through `@authlink/sdm`
   - [ ] Deploy to devnet. Initialize once the web app's verifier key exists (phase 4).
-- [ ] **4. Web app foundation (`app/`).** Next.js, Postgres + Drizzle, manufacturer sign-in, secrets in env. Manufacturer tag keys encrypted at rest (AES-256-GCM with a server key).
+- [x] **4. Web app foundation (`app/`).** Next.js 16 (App Router, Cache Components), Postgres in Docker + Drizzle migrations, Better Auth email/password sign-in with admin and organization plugins (each manufacturer is an organization). Secrets validated from env. A vault seals keys at rest with AES-256-GCM, with each value bound to its row so it can't be swapped. Schema for manufacturers, products, tags, scans and buyer wallets.
 - [ ] **5. Verify flow.** Public `/t/[manufacturer]?e=…&c=…` page. Replay protection (atomic "counter must go up" update), scan log, and a result page with the product, its on-chain record and ownership history.
 - [ ] **6. Manufacturer dashboard.** Product catalog, tag batches (provision, register on-chain), scan analytics, revoke / report.
 - [ ] **7. Ownership and resale.** A buyer connects a Solana wallet after a fresh tap to claim the product, and can transfer it later. The full history is on-chain.

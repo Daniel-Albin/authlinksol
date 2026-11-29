@@ -3,12 +3,14 @@
   "private": true,
   "license": "ISC",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "app"
   ],
   "scripts": {
     "program:build": "scripts/in-docker.sh anchor build && npm run generate -w @authlink/client",
     "test": "npm test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run dev -w @authlink/app"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

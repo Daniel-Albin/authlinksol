@@ -16,6 +16,7 @@ product's record on Solana.
 | `packages/sdm` | NTAG 424 DNA SUN message verification, per-tag key diversification and a virtual tag simulator |
 | `programs/authlink` | Solana program (Anchor 1.0): manufacturers, tags, claims, transfers, stolen/revoked status |
 | `packages/client` | Typed TypeScript client for the program, generated from its IDL with Codama, plus LiteSVM tests |
+| `app` | Next.js web app: verify pages, manufacturer dashboard, auth, Postgres (Drizzle) |
 | `scripts/in-docker.sh` | Runs `anchor` / `solana` inside the official Anchor Docker image |
 
 ## Develop
@@ -27,6 +28,15 @@ npm install
 npm run program:build   # compile the program in Docker, then regenerate the TypeScript client
 npm test                # tag crypto vectors + program tests (LiteSVM, runs in-process)
 npm run typecheck
+```
+
+### Run the web app
+
+```bash
+docker compose up -d                 # local Postgres
+npm run setup:env -w @authlink/app   # writes app/.env.local with random dev secrets
+npm run db:migrate -w @authlink/app
+npm run dev                          # http://localhost:3001
 ```
 
 The first program build takes a couple of minutes on Apple Silicon (the image is x86 and runs under emulation); later builds are cached.
