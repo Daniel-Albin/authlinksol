@@ -36,7 +36,12 @@ owns it now, and whether it's been reported stolen.
 - [ ] **8. Fraud signals.** Replayed taps, impossible-travel scans, reports of cloned tags, alerts to the manufacturer.
 - [ ] **9. Ship.** Deploy (Vercel + hosted Postgres + devnet), CI, architecture diagram, demo seed data, update the portfolio entry.
 
+## Custody
+
+- **Manufacturers:** sign in with email and password. AuthLink holds a Solana key for each manufacturer, encrypted at rest, and pays their fees.
+- **Buyers:** either sign in with email (AuthLink holds a key for them, which they can export later) or connect their own Solana wallet.
+- **The program doesn't care.** A manufacturer authority or owner is just a public key, so a manufacturer can switch to their own wallet later without changing the program.
+
 ## Open questions
 
-- **Who signs manufacturer transactions?** Either the manufacturer's own wallet (more decentralized, more friction) or a platform-held key per manufacturer (smoother, custodial). To decide in phase 3.
 - **Where do product details live?** Probably name, images and specs off-chain in Postgres, with a hash on-chain so edits can be detected.
