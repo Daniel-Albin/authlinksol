@@ -14,18 +14,21 @@ owns it now, and whether it's been reported stolen.
 | Frontend | Fresh Next.js app in `app/`. Not ported from the capstone team's dashboard. |
 | Tags | Simulated (`VirtualTag`) until real NTAG 424 DNA tags are bought. Same URLs and crypto as real tags. |
 | Local DB | Postgres in Docker |
-| Chain | Solana devnet, Anchor program |
+| Chain | Solana devnet, Anchor 1.0 program, built in Docker (`scripts/in-docker.sh`) |
+| Solana JS | `@solana/kit` everywhere, with a Codama-generated client. Tests run the compiled program in LiteSVM. |
 
 ## Phases
 
 - [x] **1. Clean up.** Removed the committed Python venv, broken tests, duplicate lockfiles and the Flask backend. Set up an npm workspace.
 - [x] **2. Tag crypto (`packages/sdm`).** SUN message decryption and MAC check per NXP AN12196, AN10922 per-tag key diversification and a virtual tag simulator. Tested against the RFC 4493, AN12196 and AN10922 published values.
 - [ ] **3. Solana program (`programs/authlink`).**
-  - Registry config with an admin, and manufacturer accounts the admin approves
-  - Tag accounts (PDA from the UID) that only an approved manufacturer can create
-  - Ownership transfer that needs a fresh-tap attestation from the verifier key, so you can only claim a product you physically hold
-  - Status: active / revoked / reported stolen, with events for every change
-  - Tests on a local validator, then deploy to devnet
+  - [x] Config with an admin and a verifier key. Only the upgrade authority can initialize, so the deploy can't be front-run.
+  - [x] Manufacturer accounts the admin creates, suspends and reinstates
+  - [x] Tag accounts (PDA from the UID) that only an active manufacturer can create; a UID can be registered once, ever
+  - [x] First claim needs the verifier to co-sign after checking a fresh tap, and a counter newer than the last claim. Later transfers need the current owner.
+  - [x] Status: active / stolen (owner, or manufacturer before sale) / revoked (manufacturer, permanent), with events for every change
+  - [x] Typed client generated from the IDL (Codama, `@solana/kit`) and 28 LiteSVM tests, including a tap-to-claim test through `@authlink/sdm`
+  - [ ] Deploy to devnet. Initialize once the web app's verifier key exists (phase 4).
 - [ ] **4. Web app foundation (`app/`).** Next.js, Postgres + Drizzle, manufacturer sign-in, secrets in env. Manufacturer tag keys encrypted at rest (AES-256-GCM with a server key).
 - [ ] **5. Verify flow.** Public `/t/[manufacturer]?e=…&c=…` page. Replay protection (atomic "counter must go up" update), scan log, and a result page with the product, its on-chain record and ownership history.
 - [ ] **6. Manufacturer dashboard.** Product catalog, tag batches (provision, register on-chain), scan analytics, revoke / report.

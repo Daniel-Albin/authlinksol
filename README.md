@@ -14,17 +14,22 @@ product's record on Solana.
 | Path | What it is |
 | --- | --- |
 | `packages/sdm` | NTAG 424 DNA SUN message verification, per-tag key diversification and a virtual tag simulator |
-| `programs/` | Solana program (Anchor). Being rewritten in phase 3. |
+| `programs/authlink` | Solana program (Anchor 1.0): manufacturers, tags, claims, transfers, stolen/revoked status |
+| `packages/client` | Typed TypeScript client for the program, generated from its IDL with Codama, plus LiteSVM tests |
+| `scripts/in-docker.sh` | Runs `anchor` / `solana` inside the official Anchor Docker image |
 
 ## Develop
 
-Requires Node 22+.
+Requires Node 22+ and Docker (the program builds inside the official Anchor image, so no local Rust or Solana install is needed).
 
 ```bash
 npm install
-npm test          # runs the published NXP / RFC test vectors and the simulator tests
+npm run program:build   # compile the program in Docker, then regenerate the TypeScript client
+npm test                # tag crypto vectors + program tests (LiteSVM, runs in-process)
 npm run typecheck
 ```
+
+The first program build takes a couple of minutes on Apple Silicon (the image is x86 and runs under emulation); later builds are cached.
 
 ### Simulate a tap
 

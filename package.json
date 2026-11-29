@@ -6,6 +6,7 @@
     "packages/*"
   ],
   "scripts": {
+    "program:build": "scripts/in-docker.sh anchor build && npm run generate -w @authlink/client",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
