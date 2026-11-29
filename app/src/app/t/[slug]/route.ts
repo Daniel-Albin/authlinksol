@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { tapMeta } from "@/server/request-meta";
 import { handleTap } from "@/server/scans";
 
 /**
@@ -11,18 +12,7 @@ import { handleTap } from "@/server/scans";
 export async function GET(request: NextRequest, ctx: RouteContext<"/t/[slug]">) {
   const { slug } = await ctx.params;
   const q = request.nextUrl.searchParams;
-  const h = request.headers;
-  const city = h.get("x-vercel-ip-city");
-
-  const { scanId } = await handleTap({
-    slug,
-    e: q.get("e"),
-    c: q.get("c"),
-    ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
-    userAgent: h.get("user-agent"),
-    country: h.get("x-vercel-ip-country"),
-    city: city ? decodeURIComponent(city) : null,
-  });
+  const { scanId } = await handleTap({ slug, e: q.get("e"), c: q.get("c"), ...tapMeta(request) });
 
   const res = NextResponse.redirect(new URL(`/scan/${scanId}`, request.url), 303);
   res.headers.set("Cache-Control", "no-store");
